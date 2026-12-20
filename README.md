@@ -217,6 +217,7 @@ Cara kerjanya mengikuti [panduan API Unsplash](https://help.unsplash.com/en/arti
 - Kunci akses tidak pernah sampai ke browser; pencarian lewat proxy di server (`/admin/artikel/unsplash`, hanya admin).
 - Memilih foto lalu menyimpan artikel memicu pelaporan unduhan ke Unsplash, dan halaman artikel menampilkan kredit "Foto oleh … di Unsplash" dengan tautan ber-UTM.
 - Satu artikel hanya punya satu sampul: unggahan atau foto Unsplash. Memilih yang satu menggantikan yang lain.
+- **Foto di dalam artikel**: di form artikel, unggah lewat kolom **Foto di dalam artikel**. Setelah berhasil, salin alamat `/uploads/...` ke isi dengan format `![teks alternatif](/uploads/nama-foto.webp)`. Hanya path unggahan situs yang dirender sebagai gambar; alamat situs lain, HTML mentah, dan URL berbahaya tidak tampil sebagai gambar. Bila teks alternatif dikosongkan, atribut `alt` memakai **Foto dalam artikel**. Struktur database tidak berubah; berkas foto isi tidak terikat kolom sampul dan tidak terhapus otomatis saat artikel dihapus.
 
 ## Deploy ke Vercel
 
