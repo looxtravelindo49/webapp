@@ -33,3 +33,14 @@ describe('ArticleForm: pemilih Unsplash', () => {
 		expect(body).not.toContain('evil.com');
 	});
 });
+
+describe('ArticleForm: foto di dalam artikel', () => {
+	it('menampilkan kolom unggah tambahan tanpa mengubah isian sampul', () => {
+		const body = html();
+		expect(body).toContain('Foto di dalam artikel');
+		expect(body).toContain('Unggah foto isi');
+		expect(body).toContain('name="photo"');
+		expect(body).toContain('name="body"');
+		expect(body).toMatch(/!\[teks alternatif\]\(\/uploads\/nama-foto\.webp\)/);
+	});
+});
