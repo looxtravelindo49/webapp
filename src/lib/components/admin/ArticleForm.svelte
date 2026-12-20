@@ -125,7 +125,7 @@
 			Unggah foto tambahan, lalu salin alamat atau cuplikan markdown ke bagian isi yang diinginkan. Foto sampul tetap diunggah di bagian bawah. Unggahan ini membutuhkan JavaScript.
 		</p>
 		<div>
-			<label for="{uid}-body-photo" class="mb-1.5 block text-[11px] font-bold tracking-wide">Foto di dalam artikel</label>
+			<label for="{uid}-body-photo" class="mb-1.5 block text-[11px] font-bold tracking-wide">Pilih foto</label>
 			<input
 				id="{uid}-body-photo"
 				type="file"
