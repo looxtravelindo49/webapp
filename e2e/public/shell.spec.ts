@@ -148,6 +148,18 @@ test.describe('[site-shell] SEO dasar', () => {
 		expect(sitemap).toMatch(/<loc>http:\/\/127\.0\.0\.1:\d+\/<\/loc>/);
 	});
 
+	test('llms.txt merespons 200 sebagai teks biasa UTF-8', async ({ request }) => {
+		const res = await request.get('/llms.txt');
+		expect(res.status()).toBe(200);
+		expect(res.headers()['content-type']).toBe('text/plain; charset=utf-8');
+		const body = await res.text();
+		expect(body).toContain('# Lembang Adventure by Loox Travel');
+		expect(body).toContain(
+			'Jl. Laksana II No. 59, Jayagiri, Lembang, Kabupaten Bandung Barat, Jawa Barat 40391'
+		);
+		expect(body).not.toContain('/portfolio');
+	});
+
 	test('/healthz sehat', async ({ request }) => {
 		const res = await request.get('/healthz');
 		expect(res.status()).toBe(200);
