@@ -8,8 +8,18 @@ const article = (over: Record<string, unknown> = {}) => ({
 	cover_credit_name: 'Ana Budi', cover_credit_url: 'https://unsplash.com/@anabudi', cover_unsplash_id: 'abc123',
 	published: 1, featured: 0, published_at: '2026-09-15T00:00:00.000Z', created_at: '2026-09-15T00:00:00.000Z', updated_at: '2026-09-15T00:00:00.000Z', ...over
 });
+const related = {
+	cluster: { slug: 'gathering-panduan', label: 'Gathering & Panduan Outbound', packageSlug: null, serviceLabel: 'Lihat katalog paket outbound' },
+	serviceHref: '/#katalog',
+	indexHref: '/artikel#klaster-gathering-panduan',
+	articles: [
+		{ slug: 'saudara-1', title: 'Artikel saudara satu' },
+		{ slug: 'saudara-2', title: 'Artikel saudara dua' },
+		{ slug: 'saudara-3', title: 'Artikel saudara tiga' }
+	]
+};
 const out = (a: Record<string, unknown>, utmSource = 'lembang_adventures') =>
-	render(Page, { props: { data: { article: a, html: '<p>Isi</p>', siteUrl: 'https://contoh.id', waNumber: null, utmSource, packages: [] } as never, params: { slug: 'tips' } } as never });
+	render(Page, { props: { data: { article: a, html: '<p>Isi</p>', siteUrl: 'https://contoh.id', waNumber: null, utmSource, packages: [], related } as never, params: { slug: 'tips' } } as never });
 const html = (a: Record<string, unknown>, utmSource?: string) => out(a, utmSource).body;
 const figure = (body: string) => body.match(/<figure[\s\S]*?<\/figure>/)?.[0] ?? '';
 
@@ -69,5 +79,19 @@ describe('halaman artikel: isi tanpa gambar', () => {
 		expect(body).toMatch(/<div class="article-body">[\s\S]*<p>Isi<\/p>[\s\S]*<\/div>/);
 		expect(body).not.toMatch(/article-body[\s\S]*<img /);
 		expect(body.match(/<img /g)?.length).toBe(1); // hanya foto sampul
+	});
+});
+
+describe('halaman artikel: layanan dan artikel terkait', () => {
+	it('merender blok server-side dengan layanan, saudara, dan tautan indeks klaster tanpa harga', () => {
+		const body = html(article({ cover_image: null, cover_credit_name: null, cover_credit_url: null, cover_unsplash_id: null }));
+		expect(body).toContain('Layanan &amp; Artikel Terkait');
+		expect(body).toContain('href="/#katalog"');
+		expect(body).toContain('Lihat katalog paket outbound');
+		expect(body).toContain('href="/artikel/saudara-1"');
+		expect(body).toContain('href="/artikel/saudara-2"');
+		expect(body).toContain('href="/artikel/saudara-3"');
+		expect(body).toContain('href="/artikel#klaster-gathering-panduan"');
+		expect(body).not.toMatch(/\bRp\b|Rupiah/i);
 	});
 });

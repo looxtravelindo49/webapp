@@ -68,6 +68,30 @@
 		<!-- HTML ini hanya berasal dari renderMarkdown (daftar putih), bukan masukan mentah. -->
 		<div class="article-body">{@html data.html}</div>
 
+		<nav class="mt-12 max-w-3xl border-t border-line pt-8" aria-labelledby="layanan-artikel-terkait">
+			<h2 id="layanan-artikel-terkait" class="text-lg font-black">Layanan & Artikel Terkait</h2>
+			<p class="mt-2 text-xs leading-[1.8] text-muted">
+				Klaster {data.related.cluster.label}. Lanjut ke layanan yang sesuai, atau baca artikel saudara.
+			</p>
+			<p class="mt-3 text-sm">
+				<a href={data.related.serviceHref} class="font-bold underline">{data.related.cluster.serviceLabel}</a>
+			</p>
+			{#if data.related.articles.length > 0}
+				<ul class="mt-4 divide-y divide-line border-y border-line">
+					{#each data.related.articles as item (item.slug)}
+						<li>
+							<a href="/artikel/{item.slug}" class="block py-3 text-sm font-bold text-green-900 no-underline hover:text-green-800">
+								{item.title}
+							</a>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+			<p class="mt-4 text-xs">
+				<a href={data.related.indexHref} class="font-bold underline">Kembali ke klaster {data.related.cluster.label}</a>
+			</p>
+		</nav>
+
 		<PackageLinks heading="Pilihan paket" packages={data.packages} />
 
 		<aside class="mt-12 rounded-xl bg-cream p-6 sm:p-7">
