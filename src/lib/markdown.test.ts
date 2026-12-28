@@ -37,8 +37,46 @@ describe('renderMarkdown', () => {
 		expect(html).not.toMatch(/<[^>]+onerror/);
 	});
 
-	it('gambar markdown tidak dirender sebagai img', () => {
-		expect(renderMarkdown('![alt](https://example.com/a.png)')).not.toContain('<img');
+	it('gambar markdown dari /uploads/ yang valid tampil dengan alt dan lazy loading', () => {
+		const src = '/uploads/0b5e1c3a-7d2f-4a8e-9c1b-2f3d4e5a6b7c.webp';
+		const html = renderMarkdown(`![Suasana outbound](${src})`);
+		expect(html).toContain(`<img src="${src}" alt="Suasana outbound" loading="lazy">`);
+	});
+
+	it('teks alternatif kosong memakai cadangan yang aman', () => {
+		const src = '/uploads/0b5e1c3a-7d2f-4a8e-9c1b-2f3d4e5a6b7c.jpg';
+		expect(renderMarkdown(`![](${src})`)).toContain(`alt="Foto dalam artikel"`);
+		expect(renderMarkdown(`![   ](${src})`)).toContain(`alt="Foto dalam artikel"`);
+	});
+
+	it('teks alternatif di-escape pada atribut alt', () => {
+		const src = '/uploads/0b5e1c3a-7d2f-4a8e-9c1b-2f3d4e5a6b7c.png';
+		const html = renderMarkdown(`![Foto "tim" <b>](${src})`);
+		expect(html).toContain('<img');
+		expect(html).toContain('alt="Foto &quot;tim&quot; &lt;b&gt;"');
+		expect(html).not.toContain('<b>');
+	});
+
+	it.each([
+		'https://example.com/a.png',
+		'http://evil.example/a.jpg',
+		'//evil.com/a.png',
+		'data:image/png;base64,AAAA',
+		'javascript:alert(1)',
+		'JaVaScRiPt:alert(1)',
+		'/uploads/foto.webp',
+		'/uploads/0b5e1c3a-7d2f-4a8e-9c1b-2f3d4e5a6b7c.svg',
+		'/media/forest.svg',
+		'/uploads/0b5e1c3a-7d2f-4a8e-9c1b-2f3d4e5a6b7c.webp?x=1',
+		'https://lembangadventure.com/uploads/0b5e1c3a-7d2f-4a8e-9c1b-2f3d4e5a6b7c.webp'
+	])('gambar markdown %s tidak tampil sebagai img', (url) => {
+		const html = renderMarkdown(`![teks](${url})`);
+		expect(html).not.toContain('<img');
+		expect(html).not.toMatch(/src=/i);
+	});
+
+	it('artikel tanpa gambar tetap merender paragraf seperti sebelumnya', () => {
+		expect(renderMarkdown('Satu\n\nDua')).toBe('<p>Satu</p>\n<p>Dua</p>\n');
 	});
 
 	it.each(['javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'data:text/html;base64,AAAA', 'vbscript:x', '//evil.com', 'file:///etc/passwd'])(

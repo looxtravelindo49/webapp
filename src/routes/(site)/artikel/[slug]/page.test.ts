@@ -62,3 +62,12 @@ describe('halaman artikel dengan sampul Unsplash', () => {
 		expect(og).toContain('h=630');
 	});
 });
+
+describe('halaman artikel: isi tanpa gambar', () => {
+	it('artikel lama tanpa gambar di isi tetap menampilkan paragraf seperti sebelumnya', () => {
+		const body = html(article({ cover_image: null, cover_credit_name: null, cover_credit_url: null, cover_unsplash_id: null }));
+		expect(body).toMatch(/<div class="article-body">[\s\S]*<p>Isi<\/p>[\s\S]*<\/div>/);
+		expect(body).not.toMatch(/article-body[\s\S]*<img /);
+		expect(body.match(/<img /g)?.length).toBe(1); // hanya foto sampul
+	});
+});
