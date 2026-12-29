@@ -88,6 +88,12 @@ describe('Hero', () => {
 		expect(body).toContain('/images/hero/jeep.svg');
 		expect(body).toContain('/images/hero/raft.svg');
 		expect(body).toContain('class="wheel"');
+		expect(body).toContain('drift-off');
+		expect(body).toContain('dots-mobile');
+		expect(body).toContain('aria-label="Slide Offroad"');
+		expect(body).toContain('aria-label="Slide Rafting"');
+		expect(body).toContain('class="cards ');
+		expect(body).not.toContain('class="hero go"');
 		expect(body).not.toContain('Estimasi Budget');
 		expect(body).not.toContain('Temukan ide trip');
 		expect(body).not.toContain('Bawa timmu');
