@@ -44,7 +44,7 @@ Invoice bersifat publik lewat nomor (tidak ditebak), `noindex`, dan tidak masuk 
 
 Invoice dan footer menampilkan rekening **CIMB Niaga Syariah**, **860025788700**, a/n **Loox Travel Luxury**, plus peringatan penipuan. Logonya berkas resmi di `static/media/cimb-niaga-syariah.png`, sudah dipotong dari pinggiran putih, proporsi asli, ditampilkan kecil supaya tetap tajam.
 
-Hero beranda adalah slideshow Offroad dan Rafting satu layar: teks LOOX diisi ilustrasi (`static/images/hero/fill-forest.svg` / `fill-river.svg`), jeep atau perahu SVG menembus huruf. Di desktop jeep melaju dan sungai mengalir; di HP kartu kontrol disembunyikan dan diganti dot. Harga opsi dibaca dari `package_option`. Animasi reveal dan parallax hanya aktif bila JavaScript dan IntersectionObserver tersedia; tanpa JS konten tetap terlihat.
+Hero beranda adalah slideshow Offroad dan Rafting satu layar: teks LOOX diisi ilustrasi lewat clip SVG (`static/images/hero/fill-forest.svg` / `fill-river.svg`), jeep atau perahu SVG menembus huruf. Di desktop jeep melaju dan sungai mengalir; di HP kartu kontrol disembunyikan, diganti dot, dan ilustrasi muncul dengan animasi pop. Harga opsi dibaca dari `package_option`. Animasi reveal dan parallax hanya aktif bila JavaScript dan IntersectionObserver tersedia; tanpa JS konten tetap terlihat. `prefers-reduced-motion: reduce` mematikan gerak.
 
 ## Katalog paket
 
@@ -135,7 +135,8 @@ npm run check:e2e                                              # typecheck folde
 ```
 
 **Peramban.** Paket tidak mengunduh peramban otomatis. Pilih salah satu: setel `CHROMIUM_PATH` ke Chromium sistem
-(mis. `/usr/bin/chromium`), atau jalankan `npx playwright install chromium` sekali. Tanpa keduanya Playwright berhenti
+(mis. `/usr/bin/chromium`), atau jalankan `npx playwright install chromium` sekali. Proyek `webkit-hero` juga membutuhkan
+`npx playwright install webkit`. Tanpa peramban yang dibutuhkan Playwright berhenti
 dengan pesan "Executable doesn't exist". Bila peramban gagal start di lingkungan tanpa sandbox (kontainer), setel
 `E2E_NO_SANDBOX=1`.
 
@@ -283,5 +284,5 @@ folder `uploads` tetap berjalan, tetapi foto yang diunggah akan tampil rusak.
 - `src/lib/pricing.ts`, `estimate.ts`, `invoice.ts` — hitungan estimasi, teks WhatsApp, nomor invoice, dan DP 30% (`DP_PERCENT`)
 - `src/lib/server/leads.ts` — simpan dan baca lead di database yang sama dengan paket (`DATABASE_URL` / berkas SQLite). Tidak ada database baru.
 - `migrations/` — SQL bernomor
-- `e2e/` — tes end-to-end Playwright (`public/`, `admin/`, `mutating/`, `support/`; proyek `main`, `mutating`, `mutating-cms`); `playwright.config.ts`
+- `e2e/` — tes end-to-end Playwright (`public/`, `admin/`, `mutating/`, `support/`; proyek `main`, `webkit-hero`, `mutating`, `mutating-cms`); `playwright.config.ts`
 - `legacy/` — situs statis lama (Cloudflare Pages + Pages CMS), disimpan sebagai arsip
