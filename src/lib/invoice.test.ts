@@ -222,17 +222,14 @@ describe('cetak invoice', () => {
 });
 
 describe('aset fase 1', () => {
-	it('hero memakai lukisan Renaissance dan alt yang diminta', () => {
-		expect(hero.desktopImage).toBe('/images/hero/hero-renaissance-1-desktop.webp');
-		expect(hero.mobileImage).toBe('/images/hero/hero-renaissance-1-mobile.webp');
-		expect(hero.imageWidth).toBe(1920);
-		expect(hero.imageHeight).toBe(1080);
-		expect(hero.imageAlt).toBe(
-			'Lukisan gaya Renaissance: rombongan jeep offroad biru melintasi jalur hutan pinus Lembang, peserta duduk di dalam mobil memakai helm adventure.'
-		);
-		expect(hero.titleEmphasis).toBe('rutinitas.');
-		expect(hero.promise).toEqual(['Program bisa disesuaikan', 'Sesuai kebutuhan tim', 'Konsultasi sebelum booking']);
-		for (const path of [hero.desktopImage, hero.mobileImage]) {
+	it('hero memakai slideshow Offroad dan Rafting', () => {
+		expect(hero.word).toBe('LOOX');
+		expect(hero.slides.offroad.ctaHref).toBe('/paket/offroad');
+		expect(hero.slides.rafting.ctaHref).toBe('/paket/rafting');
+		expect(hero.slides.offroad.popDesktop.src).toBe('/images/hero/cut-offroad-desktop.webp');
+		expect(hero.slides.rafting.popDesktop.src).toBe('/images/hero/photo-rafting-desktop.webp');
+		expect(hero.slides.offroad.titleEmphasis).toBe('Cikole');
+		for (const path of [hero.slides.offroad.fillDesktop.src, hero.slides.rafting.fillMobile.src]) {
 			const bytes = readFileSync(new URL(`../../static${path}`, import.meta.url));
 			expect(bytes.subarray(0, 4).toString('ascii')).toBe('RIFF');
 		}

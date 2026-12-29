@@ -8,7 +8,7 @@
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
-	// Beranda penuh foto: pita pengumuman disembunyikan supaya nav transparan menempel di atas hero.
+	// Beranda: pita pengumuman disembunyikan supaya nav menempel di atas hero.
 	const home = $derived(page.url.pathname === '/');
 </script>
 

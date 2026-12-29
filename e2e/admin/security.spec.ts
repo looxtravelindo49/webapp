@@ -32,7 +32,7 @@ test.describe('[admin-auth] Perlindungan rute admin', () => {
 
 	test('situs publik tidak terpengaruh penjaga', async ({ page }) => {
 		await gotoReady(page, '/');
-		await expect(page.getByRole('heading', { level: 1 })).toContainText('Bawa timmu');
+		await expect(page.getByRole('heading', { level: 1 })).toContainText('Offroad seru bareng tim di');
 	});
 });
 
