@@ -44,7 +44,7 @@ Invoice bersifat publik lewat nomor (tidak ditebak), `noindex`, dan tidak masuk 
 
 Invoice dan footer menampilkan rekening **CIMB Niaga Syariah**, **860025788700**, a/n **Loox Travel Luxury**, plus peringatan penipuan. Logonya berkas resmi di `static/media/cimb-niaga-syariah.png`, sudah dipotong dari pinggiran putih, proporsi asli, ditampilkan kecil supaya tetap tajam.
 
-Foto utama beranda adalah lukisan gaya Renaissance: `static/images/hero/hero-renaissance-1-desktop.webp` (1920×1080) dan `static/images/hero/hero-renaissance-1-mobile.webp` (potret). Layar sempit dan tablet potret memakai gambar potret lewat `<picture>`.
+Hero beranda adalah slideshow Offroad dan Rafting: teks LOOX diisi foto (`static/images/hero/fill-*-desktop.webp` / `fill-*-mobile.webp`), cutout Land Rover atau kartu foto rafting, dan kartu kontrol. Layar ≤760px memakai aset mobile. Wajah peserta pada foto diblur. Harga opsi dibaca dari `package_option`.
 
 ## Katalog paket
 

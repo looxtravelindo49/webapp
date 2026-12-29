@@ -22,7 +22,7 @@ test.describe('[site-shell] Urutan section beranda', () => {
 		await expect(page.getByRole('heading', { name: 'Mau suasana yang mana?' })).toHaveCount(0);
 		await expect(page.locator('header').first()).toBeVisible();
 		await expect(page.locator('footer')).toHaveCount(1);
-		await expect(page.getByRole('heading', { level: 1 })).toContainText('Bawa timmu');
+		await expect(page.getByRole('heading', { level: 1 })).toContainText('Offroad seru bareng tim di');
 	});
 });
 
@@ -85,19 +85,30 @@ test.describe('[site-shell] Tombol konsultasi menuju #konsultasi', () => {
 		});
 	}
 
-	test('Hero: tombol utama "Temukan ide trip" menuju #paket', async ({ page }) => {
+	test('Hero: tombol utama "Lihat paket Offroad" menuju /paket/offroad', async ({ page }) => {
 		await gotoReady(page, '/');
-		await page.getByRole('link', { name: 'Temukan ide trip' }).click();
-		const nh = await navHeight(page);
-		await expect.poll(() => top(page, '#paket')).toBeGreaterThanOrEqual(nh - 2);
-		await expect.poll(() => top(page, '#paket')).toBeLessThan(200);
+		await expect(page.locator('main').getByRole('link', { name: 'Lihat paket Offroad' })).toHaveAttribute(
+			'href',
+			'/paket/offroad'
+		);
 	});
 
-	test('Hero: "Chat kami" memakai nomor dan teks WhatsApp yang sudah ada', async ({ page }) => {
+	test('Hero: "Chat WhatsApp" memakai nomor yang sudah ada', async ({ page }) => {
 		await gotoReady(page, '/');
-		const href = await page.locator('main').getByRole('link', { name: 'Chat kami', exact: true }).getAttribute('href');
-		expect(href?.startsWith('https://wa.me/6282120209900?text=')).toBe(true);
-		expect(decodeURIComponent(href ?? '')).toContain('Halooo LembangAdventure.com !');
+		const href = await page.locator('main').getByRole('link', { name: 'Chat WhatsApp', exact: true }).first().getAttribute('href');
+		expect(href).toBe('https://wa.me/6282120209900');
+	});
+
+	test('Hero: kartu Rafting mengganti slide dan CTA', async ({ page }) => {
+		await gotoReady(page, '/');
+		await page.getByRole('tablist', { name: 'Pilih highlight' }).getByRole('tab', { name: /Rafting/ }).click();
+		await expect(page.getByRole('heading', { level: 1 })).toContainText('Arungi sungai');
+		await expect(page.locator('main').getByRole('link', { name: 'Lihat paket Rafting' })).toHaveAttribute(
+			'href',
+			'/paket/rafting'
+		);
+		await expect(page.locator('main > section .slide-copy.on')).toContainText('mulai Rp125.000');
+		await expect(page.locator('main > section .slide-copy.on')).toContainText('Rp350.000');
 	});
 });
 
@@ -113,7 +124,7 @@ test.describe('[site-shell] Aksesibilitas dasar', () => {
 	test('lang="id" dan indikator fokus terlihat', async ({ page }) => {
 		await gotoReady(page, '/');
 		await expect(page.locator('html')).toHaveAttribute('lang', 'id');
-		await page.getByRole('link', { name: 'Temukan ide trip' }).focus();
+		await page.getByRole('link', { name: 'Lihat paket Offroad' }).focus();
 		const outline = await page.evaluate(() => {
 			const s = getComputedStyle(document.activeElement!);
 			return `${s.outlineStyle} ${s.outlineWidth}`;

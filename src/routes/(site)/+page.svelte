@@ -42,7 +42,7 @@
 	{nodes}
 />
 
-<Hero />
+<Hero packages={data.packages} />
 <PackageCatalog packages={data.packages} />
 <PromoPopup promo={data.promo} />
 <PackageTabs packages={data.packages}>

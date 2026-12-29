@@ -5,7 +5,7 @@
 
 	let open = $state(false);
 	const menuId = $props.id();
-	// Beranda: nav transparan di atas foto hero. Halaman lain tetap bar putih lengket.
+	// Beranda: nav transparan di atas hero terang. Halaman lain tetap bar putih lengket.
 	const overlay = $derived(page.url.pathname === '/');
 </script>
 
@@ -69,7 +69,7 @@
 		left: 0;
 		right: 0;
 		z-index: 20;
-		color: #fff;
+		color: #113a33;
 	}
 	.hero-nav-bar {
 		height: 80px;
@@ -83,7 +83,7 @@
 	.hero-links,
 	.nav-cta,
 	.menu-icon {
-		text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+		text-shadow: none;
 	}
 	.brand {
 		line-height: 1;
@@ -113,8 +113,11 @@
 		font-size: 13px;
 		font-weight: 600;
 	}
+	.hero-links a {
+		opacity: 0.85;
+	}
 	.hero-links a:hover {
-		color: #e5ff00;
+		opacity: 1;
 	}
 	.mobile-cta {
 		display: none;
@@ -127,8 +130,8 @@
 		padding: 10px 20px;
 		border-radius: 40px;
 		background: transparent;
-		border: 2px solid #fff;
-		color: #fff;
+		border: 2px solid #113a33;
+		color: #113a33;
 		white-space: nowrap;
 	}
 	.menu-icon {
@@ -137,7 +140,7 @@
 		line-height: 1;
 		border: 0;
 		background: none;
-		color: #fff;
+		color: #113a33;
 		padding: 0;
 		cursor: pointer;
 	}

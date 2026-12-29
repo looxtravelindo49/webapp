@@ -43,7 +43,7 @@ test.describe('[package-catalog] Hanya paket terbit yang tampil', () => {
 		await gotoReady(page, '/');
 		await expect(page.locator('#paket')).toContainText('Paket sedang disiapkan');
 		await expect(page.locator('#paket [aria-roledescription="carousel"]')).toHaveCount(0);
-		await expect(page.getByRole('tablist')).toHaveCount(0);
+		await expect(page.locator('#paket').getByRole('tablist')).toHaveCount(0);
 		await expect(calc(page).root).toContainText('Paket sedang disiapkan');
 	});
 });
