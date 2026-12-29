@@ -88,11 +88,17 @@
 	}
 	.clients-item {
 		display: flex;
-		flex: 0 0 calc(100cqw / var(--clients-visible, 6));
+		/* Fallback Safari 14: cqw/container query baru ada di Safari 16. */
+		flex: 0 0 calc((100vw - 40px) / var(--clients-visible, 6));
 		align-items: center;
 		justify-content: center;
 		height: 4.5rem;
 		padding: 0 0.75rem;
+	}
+	@supports (width: 1cqw) {
+		.clients-item {
+			flex-basis: calc(100cqw / var(--clients-visible, 6));
+		}
 	}
 	.clients-item img {
 		width: auto;

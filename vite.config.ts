@@ -11,8 +11,15 @@ import { vercelRegions } from './src/lib/vercel-regions.ts';
 const onVercel = !!process.env.VERCEL;
 const regions = vercelRegions(process.env);
 
+// Safari < 16.4 mengabaikan media query range `(width>=768px)` yang LightningCSS hasilkan
+// bila target peramban terlalu baru. Target ini memaksa `min-width`/`max-width` klasik.
+const CSS_TARGETS = ['safari13', 'ios13', 'chrome87', 'firefox78', 'edge88'];
+
 export default defineConfig({
 	ssr: { external: ['sharp'] },
+	build: {
+		cssTarget: CSS_TARGETS
+	},
 	plugins: [
 		tailwindcss(),
 		sveltekit({
