@@ -2,10 +2,12 @@
 	import Button from '#lib/components/Button.svelte';
 	import PackageGallery from '#lib/components/PackageGallery.svelte';
 	import PackageLinks from '#lib/components/PackageLinks.svelte';
+	import PackageOptionCompare from '#lib/components/PackageOptionCompare.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { site } from '#lib/content/site.js';
 	import { formatRupiah } from '#lib/format.js';
 	import { packageMetaDescription, visibleDuration } from '#lib/package-display.js';
+	import { resolvedOptions } from '#lib/package-options.js';
 	import { packageStory } from '#lib/package-story.js';
 	import { packageNodes, shareImage } from '#lib/seo.js';
 	import { lines, paragraphs } from '#lib/text.js';
@@ -25,6 +27,7 @@
 	const included = $derived(story ? story.includes : lines(p.includes));
 	const excluded = $derived(story?.excludes ?? []);
 	const description = $derived(packageMetaDescription(story?.paragraphs[0] ?? p.summary, story ? story.paragraphs.slice(1).join(' ') : p.body));
+	const options = $derived(resolvedOptions(p));
 </script>
 
 <Seo
@@ -35,7 +38,7 @@
 	{description}
 	image={share}
 	imageAlt={share.isDefault ? undefined : imageAltText}
-	nodes={packageNodes(data.siteUrl, { ...p, summary: story?.paragraphs[0] ?? p.summary, image: lead?.src ?? p.image })}
+	nodes={packageNodes(data.siteUrl, { ...p, summary: story?.paragraphs[0] ?? p.summary, image: lead?.src ?? p.image, options: p.options })}
 />
 
 <article class="wrap py-11 sm:py-16">
@@ -66,7 +69,13 @@
 				{/if}
 				<div>
 					<dt class="text-[10px] font-bold tracking-wide text-muted uppercase">Harga</dt>
-					<dd class="font-bold">{p.price_per_person === null ? 'Harga menyusul' : `${formatRupiah(p.price_per_person)} / orang`}</dd>
+					<dd class="font-bold">
+						{#if options.length > 0}
+							{options.map((option) => `${option.title} ${formatRupiah(option.price)}${option.charge === 'per_unit' ? '/mobil' : '/orang'}`).join(' · ')}
+						{:else}
+							{p.price_per_person === null ? 'Harga menyusul' : `${formatRupiah(p.price_per_person)} / orang`}
+						{/if}
+					</dd>
 				</div>
 				<div>
 					<dt class="text-[10px] font-bold tracking-wide text-muted uppercase">Minimal peserta</dt>
@@ -79,7 +88,9 @@
 		</div>
 	</div>
 
-	{#if included.length > 0}
+	{#if options.length > 0}
+		<PackageOptionCompare pkg={p} />
+	{:else if included.length > 0}
 		<div class="mt-10 max-w-3xl">
 			<h2 class="text-lg font-black">Include</h2>
 			<ul class="mt-3 space-y-1.5 text-sm">
@@ -90,7 +101,7 @@
 		</div>
 	{/if}
 
-	{#if excluded.length > 0}
+	{#if options.length === 0 && excluded.length > 0}
 		<div class="mt-10 max-w-3xl">
 			<h2 class="text-lg font-black">Exclude</h2>
 			<ul class="mt-3 space-y-1.5 text-sm">

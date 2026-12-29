@@ -26,8 +26,8 @@ describe('packageStory', () => {
 		expect(text).toContain('Titik kumpul Cikole, bisa juga start dari hotel area Lembang');
 		expect(text).toContain('Maksimal 7 orang per mobil');
 		// Harga tersimpan per orang; total satu mobil diturunkan dari kapasitas.
-		expect(text).toContain('Harga Rp 249.000 per orang, dihitung per mobil isi maksimal 7 orang (Rp 1.743.000 per mobil).');
-		expect(text).not.toContain('Rp 249.000 per mobil');
+		expect(text).toContain('Basic Rp 1.750.000/mobil');
+		expect(text).toContain('Plus Rp 2.100.000/mobil');
 		expect(text).toContain('Minimal 7 peserta');
 		expect(text).not.toContain('2-3 Jam');
 		expect(story?.includes).toEqual([
@@ -35,12 +35,10 @@ describe('packageStory', () => {
 			'Land Rover',
 			'Supir berpengalaman',
 			'Tiket masuk Cikole',
-			'Air mineral',
 			'P3K',
-			'Asuransi',
-			'Coffee break'
+			'Asuransi'
 		]);
-		expect(story?.excludes).toEqual(['Transport', 'Makan', 'Dokumentasi']);
+		expect(story?.excludes).toEqual(['Transportasi menuju lokasi', 'Pengeluaran pribadi']);
 		expect(text).toContain('Dokumentasi dan makan siang Liwet');
 	});
 
@@ -53,12 +51,13 @@ describe('packageStory', () => {
 
 		const rafting = packageStory({ ...base, slug: 'rafting', price_per_person: 125_000, min_pax: 5 });
 		const raftingText = rafting?.paragraphs.join(' ') ?? '';
-		expect(raftingText).toContain('Rafting di Ciater, Subang, dekat Lembang');
+		expect(raftingText).toContain('Rafting Santai');
+		expect(raftingText).toContain('Ciater, Subang');
+		expect(raftingText).toContain('Rafting Extreme');
+		expect(raftingText).toContain('Cipunegara');
 		expect(raftingText).not.toContain('Ciater, Lembang');
-		expect(raftingText).toContain('Titik kumpul kegiatan di Cikole');
-		expect(raftingText).not.toContain('perahu');
 		expect(raftingText).not.toContain('Briefing');
-		expect(rafting?.includes).toEqual(['Lokasi Ciater, Subang', 'Peralatan rafting', 'Pemandu', 'Durasi 20–30 menit']);
+		expect(rafting?.includes).toEqual(['Rafting Santai: Ciater, Subang', 'Peralatan rafting', 'Pemandu', 'Durasi 20–30 menit']);
 		expect(rafting?.excludes).toEqual(['Transport', 'Makan', 'Dokumentasi']);
 	});
 
@@ -71,7 +70,7 @@ describe('packageStory', () => {
 
 	it('per_unit tanpa kapasitas atau unit kembali ke kalimat per orang', () => {
 		const story = packageStory({ ...base, slug: 'offroad', price_per_person: 249_000, pricing_mode: 'per_unit' });
-		expect(story?.paragraphs.join(' ')).toContain('Harga Rp 249.000 per orang. Minimal');
+		expect(story?.paragraphs.join(' ')).toContain('Basic Rp 1.750.000/mobil');
 	});
 
 	it('harga kosong ditulis menyusul', () => {

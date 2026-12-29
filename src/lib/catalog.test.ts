@@ -35,7 +35,7 @@ describe('unitPriceNote', () => {
 	it('menyebut Offroad per mobil', () => {
 		expect(
 			unitPriceNote({ slug: 'offroad', title: 'Offroad Cikole Lembang', pricing_mode: 'per_unit', kapasitas_per_unit: 7, nama_unit: 'mobil' })
-		).toBe('*Offroad dihitung per mobil (maks. 7 orang/mobil). Harga final dikonfirmasi via WhatsApp.');
+		).toBe('*Harga per orang untuk 7 peserta dalam 1 mobil.');
 		expect(unitPriceNote({ slug: 'fun-games', title: 'Fun Games', pricing_mode: 'per_person', kapasitas_per_unit: null, nama_unit: null })).toBeNull();
 	});
 });

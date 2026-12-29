@@ -49,7 +49,8 @@ describe('section Estimasi Budget & Booking Kegiatan (render server)', () => {
 
 	it('menampilkan harga per orang, "Harga menyusul", dan minimal peserta', () => {
 		const body = html();
-		expect(body).toContain('Rp 250.000 / orang');
+		expect(body).toContain('Basic Rp 1.750.000/mobil');
+		expect(body).toContain('Rafting Santai Rp 125.000/orang');
 		expect(body).toContain('Harga menyusul');
 		expect(body).toContain('Minimal 10 peserta');
 	});
@@ -105,7 +106,7 @@ describe('section Estimasi Budget & Booking Kegiatan (render server)', () => {
 		const body = html({ selected: ['offroad'], pax: '40', team: 'x', addons: ['liwet', 'dok-basic', 'dok-pro'] });
 		expect(body).toContain('Rp 2.000.000');
 		expect(body).toContain('Rp 1.500.000');
-		expect(body).toContain('Rp 13.500.000');
+		expect(body).toContain('Rp 14.000.000');
 		expect(body).toContain('Harga tetap');
 		expect(body).toContain('40 × Rp 50.000');
 		expect(body).not.toContain('Rp 700.000</div>');
@@ -113,9 +114,9 @@ describe('section Estimasi Budget & Booking Kegiatan (render server)', () => {
 
 	it('aksi aktif dan total tampil bila masukan lengkap', () => {
 		const body = html({ waNumber: '6282120209900', selected: ['offroad'], pax: '40', team: 'Tim Alfa', whatsapp: '081234567890' });
-		expect(body).toContain('Rp 10.000.000');
-		expect(body).toContain('Rp 250.000 / peserta');
-		expect(body).toContain('40 × Rp 250.000');
+		expect(body).toContain('Rp 10.500.000');
+		expect(body).toContain('Rp 262.500 / peserta');
+		expect(body).toContain('6 mobil × Rp 1.750.000');
 		expect(body).not.toContain('Lengkapi dulu');
 		const button = body.match(/<button[^>]*>[\s\S]*?Booking via WhatsApp/)?.[0] ?? '';
 		expect(button).not.toMatch(/\sdisabled(=|"|\s|>)/);
@@ -123,22 +124,22 @@ describe('section Estimasi Budget & Booking Kegiatan (render server)', () => {
 
 	it('beberapa paket: subtotal dan total dijumlahkan', () => {
 		const body = html({ selected: ['offroad', 'paintball'], pax: '40', team: 'x' });
-		expect(body).toContain('Rp 10.000.000');
+		expect(body).toContain('Rp 10.500.000');
 		expect(body).toContain('Rp 6.000.000');
-		expect(body).toContain('Rp 16.000.000');
+		expect(body).toContain('Rp 16.500.000');
 	});
 
 	it('minimal peserta ditagihkan dan dijelaskan', () => {
 		const body = html({ selected: ['rafting'], pax: '4', team: 'x' });
 		expect(body).toContain('ditagihkan minimal 10 peserta');
-		expect(body).toContain('Rp 2.000.000');
-		expect(body).toContain('Rp 500.000 / peserta');
+		expect(body).toContain('Rp 1.250.000');
+		expect(body).toContain('Rp 312.500 / peserta');
 	});
 
 	it('sebagian tanpa harga: catatan di samping total', () => {
 		const body = html({ selected: ['offroad', 'fun-games'], pax: '40', team: 'x' });
 		expect(body).toContain('belum termasuk paket tanpa harga');
-		expect(body).toContain('Rp 10.000.000');
+		expect(body).toContain('Rp 10.500.000');
 	});
 
 	it('semua tanpa harga: "Dibahas via WhatsApp"', () => {
@@ -152,7 +153,7 @@ describe('section Estimasi Budget & Booking Kegiatan (render server)', () => {
 		expect(body).toContain('Masukkan bilangan bulat 1 sampai 10.000.');
 		expect(body).toContain('aria-invalid="true"');
 		expect(body).toContain('Isi jumlah peserta');
-		expect(body).not.toContain('Rp 10.000.000');
+		expect(body).not.toContain('Rp 10.500.000');
 	});
 
 	it('peserta kosong: "Isi jumlah peserta" tanpa pesan kesalahan', () => {
@@ -200,5 +201,23 @@ describe('pilihan bersama: slider paket ↔ kalkulator', () => {
 	it('pilihan usang diabaikan di ringkasan', () => {
 		const body = html({ selected: ['sudah-dihapus'], pax: '40', team: 'x' });
 		expect(body).toContain('Pilih minimal satu paket');
+	});
+
+	it('paket tercentang menampilkan radio opsi; Offroad Plus 20 peserta = 3 mobil', () => {
+		const belum = html();
+		expect(belum).not.toContain('Pilih opsi Offroad');
+		const offroad = html({ selected: ['offroad'], pax: '20', team: 'x' });
+		expect(offroad).toContain('Pilih opsi Offroad');
+		expect(offroad).toContain('Basic');
+		expect(offroad).toContain('Plus');
+		expect(offroad).toContain('Antar jemput area Lembang');
+		const plus = html({ selected: ['offroad'], pax: '20', team: 'x', choices: { offroad: 'plus' } });
+		expect(plus).toContain('Offroad Plus');
+		expect(plus).toContain('3 mobil × Rp 2.100.000');
+		expect(plus).toContain('Rp 6.300.000');
+		const rafting = html({ selected: ['rafting'], pax: '5', team: 'x', choices: { rafting: 'extreme' } });
+		expect(rafting).toContain('Pilih opsi Rafting');
+		expect(rafting).toContain('Rafting Extreme');
+		expect(rafting).toContain('Rp 1.750.000');
 	});
 });

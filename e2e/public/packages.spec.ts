@@ -159,8 +159,10 @@ test.describe('[package-catalog] Tautan langsung ke paket', () => {
 test.describe('[package-catalog] Isi slide dan tampilan harga', () => {
 	test('Offroad: harga berformat rupiah dan keterangan per orang', async ({ page }) => {
 		await gotoReady(page, '/');
-		await expect(activeSlide(page)).toContainText('Rp 250.000');
-		await expect(activeSlide(page)).toContainText('/ orang');
+		await expect(activeSlide(page)).toContainText('Basic');
+		await expect(activeSlide(page)).toContainText('Rp 1.750.000');
+		await expect(activeSlide(page)).toContainText('Plus');
+		await expect(activeSlide(page)).toContainText('Rp 2.100.000');
 	});
 
 	test('Team Building menampilkan harga Rp125.000 dan minimal 20 peserta', async ({ page }) => {
@@ -170,12 +172,15 @@ test.describe('[package-catalog] Isi slide dan tampilan harga', () => {
 		await expect(activeSlide(page)).toContainText('Minimal 20 peserta');
 	});
 
-	test('Rafting: harga dan "Minimal 10 peserta"', async ({ page }) => {
+	test('Rafting: dua opsi harga dan minimal 5 peserta', async ({ page }) => {
 		await gotoReady(page, '/');
 		await tab(page, 'Rafting').click();
-		await expect(activeSlide(page)).toContainText('Rp 200.000');
-		await expect(activeSlide(page)).toContainText('Minimal 10 peserta');
-		await expect(activeSlide(page)).toContainText('Lokasi Ciater');
+		await expect(activeSlide(page)).toContainText('Rafting Santai');
+		await expect(activeSlide(page)).toContainText('Rp 125.000');
+		await expect(activeSlide(page)).toContainText('Rafting Extreme');
+		await expect(activeSlide(page)).toContainText('Rp 350.000');
+		await expect(activeSlide(page)).toContainText('Minimal 5 peserta');
+		await expect(activeSlide(page)).toContainText('Ciater');
 		await expect(activeSlide(page)).toContainText('Durasi 20–30 menit');
 		await expect(activeSlide(page)).not.toContainText('Briefing sebelum mulai');
 	});
@@ -189,7 +194,7 @@ test.describe('[package-catalog] Isi slide dan tampilan harga', () => {
 		await expect(panel.getByText('Land Rover', { exact: true })).toBeVisible();
 		await expect(panel.getByText('Durasi 1–3 jam')).toBeVisible();
 		await expect(panel.getByText('Exclude')).toBeVisible();
-		await expect(panel.getByText('Transport')).toBeVisible();
+		await expect(panel.getByText('Transportasi menuju lokasi')).toBeVisible();
 		await expect(panel.getByText('Offroad di Cikole, Lembang, Bandung')).toBeVisible();
 		await expect(panel.getByText('Titik kumpul Cikole, bisa juga start dari hotel area Lembang')).toBeVisible();
 		await expect(panel.getByText('Pilihan yang dapat dibahas')).toHaveCount(0);

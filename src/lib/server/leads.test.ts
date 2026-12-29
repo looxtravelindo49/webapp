@@ -16,7 +16,7 @@ async function fresh() {
 	const db = await openDatabase(join(dir, 'app.db'));
 	dbs.push(db);
 	await seed(db);
-	await run(db, "UPDATE package SET price_per_person = 249000, min_pax = 7, title = 'Offroad Cikole Lembang' WHERE slug = 'offroad'");
+	await run(db, "UPDATE package SET price_per_person = 250000, min_pax = 7, title = 'Offroad Cikole Lembang' WHERE slug = 'offroad'");
 	await run(db, "UPDATE package SET price_per_person = 125000, min_pax = 5, title = 'Rafting (Arung Jeram)' WHERE slug = 'rafting'");
 	await run(db, "UPDATE package SET published = 0 WHERE slug = 'paintball'");
 	return db;
@@ -50,13 +50,13 @@ describe('submitLead', () => {
 		expect(result.ok).toBe(true);
 		if (!result.ok) return;
 		expect(result.lead.nomor_invoice).toMatch(INVOICE_NUMBER);
-		const offroad = 6 * 7 * 249000;
+		const offroad = 6 * 1_750_000;
 		expect(result.lead.estimasi_total).toBe(offroad);
 		expect(result.lead.dp_nominal).toBe(Math.round((offroad * DP_PERCENT) / 100));
 		expect(JSON.parse(result.lead.paket)).toMatchObject([
-			{ slug: 'offroad', pricingMode: 'per_unit', units: 6, unitPrice: 7 * 249000, capacity: 7, unitName: 'mobil', subtotal: offroad }
+			{ slug: 'offroad', pricingMode: 'per_unit', units: 6, unitPrice: 1_750_000, capacity: 7, unitName: 'mobil', subtotal: offroad, optionSlug: 'basic' }
 		]);
-		expect(decodeURIComponent(result.waUrl)).toContain('6 mobil × Rp 1.743.000 (maks. 7 orang/mobil)');
+		expect(decodeURIComponent(result.waUrl)).toContain('6 mobil × Rp 1.750.000');
 		expect(result.lead.dp_persen).toBe(DP_PERCENT);
 		expect(result.lead.whatsapp).toBe('6281234567890');
 		expect(result.lead.nama).toBe('Tim Alfa');
@@ -120,15 +120,44 @@ describe('submitLead', () => {
 		);
 		expect(result.ok).toBe(true);
 		if (!result.ok) return;
-		expect(result.lead.estimasi_total).toBe(2 * 7 * 249_000 + 10 * 50_000 + 700_000);
+		expect(result.lead.estimasi_total).toBe(2 * 1_750_000 + 10 * 50_000 + 700_000);
 		const text = decodeURIComponent(result.waUrl.split('text=')[1] ?? '');
 		expect(text).toContain('Paket: Offroad Cikole Lembang');
 		expect(text).not.toContain('Paket: Offroad Cikole Lembang, Makan');
 		expect(text).toContain('Tambahan: Makan siang Liwet di hutan — 10 x Rp 50.000 = Rp 500.000');
 		expect(text).toContain('Tambahan: Dokumentasi Basic (Foto & Video cinematic, 4 jam) — Rp 700.000');
 		expect(text).not.toContain('Dokumentasi Pro');
-		expect(text).toContain('Estimasi: Rp 4.686.000');
-		expect(text).toContain('Per peserta: Rp 468.600');
+		expect(text).toContain('Estimasi: Rp 4.700.000');
+		expect(text).toContain('Per peserta: Rp 470.000');
+	});
+
+	it('opsi Extreme dan Plus dihitung di server; opsi asing ditolak', async () => {
+		const db = await fresh();
+		const plus = await submitLead(db, body({ paket: ['offroad'], jumlahPeserta: '20', opsi: { offroad: 'plus' } }), {
+			origin: 'http://localhost:3000',
+			userAgent: null,
+			random: () => Uint8Array.from([2, 2, 2, 2, 2, 2, 2, 2])
+		});
+		expect(plus.ok).toBe(true);
+		if (!plus.ok) return;
+		expect(plus.lead.estimasi_total).toBe(3 * 2_100_000);
+
+		const extreme = await submitLead(db, body({ paket: ['rafting'], jumlahPeserta: '5', opsi: { rafting: 'extreme' } }), {
+			origin: 'http://localhost:3000',
+			userAgent: null,
+			random: () => Uint8Array.from([3, 3, 3, 3, 3, 3, 3, 3])
+		});
+		expect(extreme.ok).toBe(true);
+		if (!extreme.ok) return;
+		expect(extreme.lead.estimasi_total).toBe(5 * 350_000);
+
+		const bad = await submitLead(db, body({ opsi: { offroad: 'vip' } }), {
+			origin: 'http://localhost:3000',
+			userAgent: null
+		});
+		expect(bad.ok).toBe(false);
+		if (bad.ok) return;
+		expect(bad.status).toBe(400);
 	});
 
 	it('beberapa paket dijumlahkan di server', async () => {
@@ -140,7 +169,7 @@ describe('submitLead', () => {
 		});
 		expect(result.ok).toBe(true);
 		if (!result.ok) return;
-		expect(result.lead.estimasi_total).toBe(2 * 7 * 249000 + 125000 * 10);
+		expect(result.lead.estimasi_total).toBe(2 * 1_750_000 + 125000 * 10);
 	});
 
 	it('nomor bentrok dicoba lagi', async () => {
@@ -287,7 +316,7 @@ describe('updateIssuedInvoice', () => {
 			catatan: 'Catatan baru',
 			deskripsi: ['Offroad diubah'],
 			qty: ['6'],
-			harga: [String(7 * 249_000)],
+			harga: ['1750000'],
 			satuan: ['mobil'],
 			kapasitas: ['7'],
 			include: ['Helm'],
@@ -325,7 +354,7 @@ describe('updateIssuedInvoice', () => {
 			jumlahPeserta: '40',
 			deskripsi: ['Offroad diubah'],
 			qty: ['6'],
-			harga: [String(7 * 249_000)],
+			harga: ['1750000'],
 			include: ['Helm'],
 			diskon: '0',
 			fee_aktif: '1',
@@ -477,7 +506,8 @@ describe('migrasi status lama', () => {
 			'0011_portfolio_testimonial',
 			'0012_portfolio_photos',
 			'0013_invoice_dp_mode',
-			'0014_invoice_berlaku'
+			'0014_invoice_berlaku',
+			'0015_package_option'
 		]);
 		const rows = await all<{ id: number; status: string; diterima_pada: string | null }>(
 			db,

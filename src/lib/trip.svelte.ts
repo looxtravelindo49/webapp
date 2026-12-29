@@ -10,6 +10,8 @@ export class TripState {
 	selected = $state<string[]>([]);
 	/** Id tambahan kalkulator. Bukan paket. */
 	addons = $state<AddonId[]>([]);
+	/** Opsi terpilih per slug paket (rafting/offroad). */
+	choices = $state<Record<string, string>>({});
 	team = $state('');
 	/** Nomor WhatsApp pengisi (mentah, opsional). */
 	whatsapp = $state('');
@@ -25,6 +27,14 @@ export class TripState {
 
 	toggle(slug: string): void {
 		this.selected = this.has(slug) ? this.selected.filter((s) => s !== slug) : [...this.selected, slug];
+	}
+
+	choice(slug: string, fallback: string): string {
+		return this.choices[slug] || fallback;
+	}
+
+	setChoice(slug: string, option: string): void {
+		this.choices = { ...this.choices, [slug]: option };
 	}
 
 	hasAddon(id: string): boolean {

@@ -23,6 +23,7 @@ import {
 	type LeadStatus,
 	type StoredLine
 } from '#lib/invoice.js';
+import { defaultOptionSlug, hasPackageOptions, parseOptionChoices, resolvedOptions } from '#lib/package-options.js';
 import { calculateEstimate, parsePax } from '#lib/pricing.js';
 import { withAddons } from '#lib/addons.js';
 import { resolveValidity } from '#lib/invoice-validity.js';
@@ -250,8 +251,20 @@ export async function submitLead(db: Db, raw: Record<string, unknown>, ctx: Subm
 	const slugs = raw.paket.filter((s): s is string => typeof s === 'string' && /^[a-z0-9-]{1,80}$/.test(s)).slice(0, 20);
 
 	const packages = await listPublishedPackages(db);
+	const choices = parseOptionChoices(raw.opsi);
+	if (raw.opsi !== undefined && (typeof raw.opsi !== 'object' || raw.opsi === null || Array.isArray(raw.opsi))) {
+		return FAIL(400, 'Pilihan opsi paket belum valid.');
+	}
+	for (const slug of slugs) {
+		const pkg = packages.find((row) => row.slug === slug);
+		if (!pkg || !hasPackageOptions(pkg.slug)) continue;
+		const picked = choices[slug] ?? defaultOptionSlug(pkg);
+		const allowed = resolvedOptions(pkg).map((row) => row.slug);
+		if (!picked || !allowed.includes(picked)) return FAIL(400, 'Pilihan opsi paket belum valid.');
+		choices[slug] = picked;
+	}
 	const tambahan = Array.isArray(raw.tambahan) ? raw.tambahan : [];
-	const estimate = withAddons(calculateEstimate(packages, slugs, pax), tambahan, pax);
+	const estimate = withAddons(calculateEstimate(packages, slugs, pax, choices), tambahan, pax);
 	if (estimate.state === 'empty' || estimate.state === 'invalid-pax') {
 		return FAIL(400, 'Pilih minimal satu paket yang masih tersedia.');
 	}

@@ -34,16 +34,17 @@ describe('halaman detail paket', () => {
 		expect(body).toContain('Offroad Land Rover');
 		expect(body).toContain('Durasi 1–3 jam');
 		expect(body).toContain('Titik kumpul Cikole, bisa juga start dari hotel area Lembang');
-		expect(body).toContain('Transport');
-		expect(body).toContain('Makan');
-		expect(body).toContain('Dokumentasi');
+		expect(body).toContain('Mobil offroad');
+		expect(body).toContain('Jas hujan');
+		expect(body).toContain('Gratis');
 		expect(body).not.toContain('2-3 Jam');
-		expect(body).toContain('Rp 249.000');
+		expect(body).toContain('Rp 1.750.000');
+		expect(body).toContain('Rp 2.100.000');
 		expect(body).toContain('Min. 7 orang');
 		expect(body).toContain('Offroad di Cikole, Lembang, Bandung');
-		expect(body).toContain('Rp 249.000 per orang, dihitung per mobil isi maksimal 7 orang (Rp 1.743.000 per mobil)');
-		expect(body).not.toContain('Rp 249.000 per mobil');
-		expect(body).toContain('>Include<');
+		expect(body).toContain('Basic Rp 1.750.000/mobil');
+		expect(body).toContain('*Harga per orang untuk 7 peserta dalam 1 mobil.');
+		expect(body).toContain('Termasuk');
 		expect(body).not.toContain('Pilihan yang dapat dibahas');
 		expect(body).toContain('href="/?paket=offroad#konsultasi"');
 		expect(body).toContain('Tambah ke Trip');
@@ -85,12 +86,15 @@ describe('halaman detail paket', () => {
 			summary: 'Susuri arus sungai bersama tim dengan perahu karet dan arahan pemandu.',
 			includes: 'Briefing sebelum mulai'
 		});
-		expect(body).toContain('Rafting di Ciater, Subang, dekat Lembang');
+		expect(body).toContain('Rafting Santai');
+		expect(body).toContain('Ciater, Subang');
+		expect(body).toContain('Rafting Extreme');
+		expect(body).toContain('Untuk pencinta tantangan');
 		expect(body).not.toContain('Ciater, Lembang');
-		expect(body).toContain('Lokasi Ciater, Subang');
 		expect(body).toContain('Peralatan rafting');
-		expect(body).not.toContain('perahu');
 		expect(body).not.toContain('Briefing');
+		expect(body).toContain('Pengeluaran pribadi');
+		expect(body).toContain('Kelapa muda');
 	});
 
 	it('menyembunyikan durasi yang kosong pada paket tanpa cerita', () => {

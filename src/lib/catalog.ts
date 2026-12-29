@@ -1,3 +1,4 @@
+import { OFFROAD_PAX_NOTE, catalogOptionPrice, resolvedOptions, type OptionCopy } from './package-options';
 import type { Package } from './types';
 
 /** Sampul kartu Rafting yang disetujui (bukan foto galeri lama). */
@@ -69,14 +70,27 @@ export function catalogAlt(p: Pick<Package, 'slug' | 'title' | 'cover_image' | '
 	return fromCover || p.title;
 }
 
+/** Opsi katalog untuk Rafting dan Offroad. Paket lain tidak punya opsi. */
+export function catalogOptions(p: Pick<Package, 'slug' | 'options'>): OptionCopy[] {
+	return resolvedOptions(p);
+}
+
+export function catalogOptionLabel(option: OptionCopy, packageSlug: string): string {
+	if (packageSlug === 'rafting' && option.slug === 'santai') {
+		return `${option.title} mulai ${catalogOptionPrice(option)}`;
+	}
+	if (packageSlug === 'rafting') return `${option.title} ${catalogOptionPrice(option)}`;
+	return `${option.title} ${catalogOptionPrice(option)}`;
+}
+
 /** Catatan asterisk untuk paket per satuan. Offroad memakai nama pendek seperti di mockup. */
 export function unitPriceNote(
 	p: Pick<Package, 'slug' | 'title' | 'pricing_mode' | 'kapasitas_per_unit' | 'nama_unit'>
 ): string | null {
+	if (p.slug === 'offroad') return OFFROAD_PAX_NOTE;
 	if (p.pricing_mode !== 'per_unit') return null;
 	const cap = p.kapasitas_per_unit;
 	const unit = p.nama_unit?.trim();
 	if (!cap || !unit) return null;
-	const name = p.slug === 'offroad' ? 'Offroad' : p.title;
-	return `*${name} dihitung per ${unit} (maks. ${cap} orang/${unit}). Harga final dikonfirmasi via WhatsApp.`;
+	return `*${p.title} dihitung per ${unit} (maks. ${cap} orang/${unit}). Harga final dikonfirmasi via WhatsApp.`;
 }

@@ -13,8 +13,9 @@
 		WHATSAPP_EVENT,
 		whatsappClickParams
 	} from '#lib/analytics.js';
-	import { DISCLAIMER, perPaxText, totalNote, totalText, unitBreakdown } from '#lib/estimate.js';
+	import { DISCLAIMER, perPaxText, totalNote, totalText, unitBreakdown, unitBreakdownShort } from '#lib/estimate.js';
 	import { formatRupiah } from '#lib/format.js';
+	import { OFFROAD_PICKUP_NOTE, defaultOptionSlug, resolvedOptions } from '#lib/package-options.js';
 	import { calculateEstimate, MAX_PAX, parsePax } from '#lib/pricing.js';
 	import { getTripContext } from '#lib/trip.svelte.js';
 	import type { Package } from '#lib/types.js';
@@ -27,7 +28,7 @@
 	const uid = $props.id();
 
 	const pax = $derived(parsePax(trip.pax));
-	const estimate = $derived(withAddons(calculateEstimate(packages, trip.selected, pax), trip.addons, pax));
+	const estimate = $derived(withAddons(calculateEstimate(packages, trip.selected, pax, trip.choices), trip.addons, pax));
 	const paxError = $derived(trip.pax.trim() !== '' && pax === null);
 
 	const contact = $derived(normalizeWhatsapp(trip.whatsapp));
@@ -48,7 +49,7 @@
 
 	// Hasil sebelumnya tidak lagi relevan setelah masukan berubah.
 	$effect(() => {
-		void [trip.team, trip.whatsapp, trip.pax, trip.date, trip.notes, trip.selected.length, trip.addons.join()];
+		void [trip.team, trip.whatsapp, trip.pax, trip.date, trip.notes, trip.selected.length, trip.addons.join(), JSON.stringify(trip.choices)];
 		untrack(() => {
 			if (status.kind !== 'busy') status = { kind: 'idle' };
 		});
@@ -94,6 +95,7 @@
 					nama: trip.team,
 					whatsapp: trip.whatsapp,
 					paket: trip.selected,
+					opsi: trip.choices,
 					jumlahPeserta: trip.pax,
 					tanggal: trip.date,
 					catatan: trip.notes,
@@ -220,27 +222,66 @@
 							<div class="grid gap-2 sm:grid-cols-2">
 								{#each packages as p (p.slug)}
 									{@const on = trip.has(p.slug)}
-									<label
-										class="flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors {on
+									{@const options = resolvedOptions(p)}
+									{@const fallback = defaultOptionSlug(p) ?? ''}
+									{@const picked = trip.choice(p.slug, fallback)}
+									<div
+										class="rounded-lg border p-3 transition-colors {on
 											? 'border-green-900 bg-cream'
 											: 'border-line bg-white hover:bg-cream'}"
 									>
-										<input
-											type="checkbox"
-											class="mt-0.5 size-4 shrink-0 accent-green-900"
-											checked={on}
-											onchange={() => trip.toggle(p.slug)}
-										/>
-										<span class="min-w-0">
-											<span class="block text-xs font-bold">{p.title}</span>
-											<span class="block text-[11px] text-muted">
-												{p.price_per_person === null ? 'Harga menyusul' : `${formatRupiah(p.price_per_person)} / orang`}
+										<label class="flex cursor-pointer items-start gap-3">
+											<input
+												type="checkbox"
+												class="mt-0.5 size-4 shrink-0 accent-green-900"
+												checked={on}
+												onchange={() => trip.toggle(p.slug)}
+											/>
+											<span class="min-w-0">
+												<span class="block text-xs font-bold">{p.title}</span>
+												<span class="block text-[11px] text-muted">
+													{#if options.length > 0}
+														{options.map((option) => `${option.title} ${formatRupiah(option.price)}${option.charge === 'per_unit' ? '/mobil' : '/orang'}`).join(' · ')}
+													{:else}
+														{p.price_per_person === null ? 'Harga menyusul' : `${formatRupiah(p.price_per_person)} / orang`}
+													{/if}
+												</span>
+												{#if p.min_pax > 1}
+													<span class="block text-[10px] text-muted">Minimal {p.min_pax} peserta</span>
+												{/if}
 											</span>
-											{#if p.min_pax > 1}
-												<span class="block text-[10px] text-muted">Minimal {p.min_pax} peserta</span>
+										</label>
+										{#if on && options.length > 0}
+											<fieldset class="mt-3 grid gap-2 border-0 p-0">
+												<legend class="mb-1 text-[10px] font-bold tracking-wide">Pilih opsi {p.title}</legend>
+												{#each options as option (option.slug)}
+													<label
+														class="flex cursor-pointer items-start gap-2 rounded-md border px-2.5 py-2 {picked === option.slug
+															? 'border-green-900 bg-white'
+															: 'border-line bg-white/70'}"
+													>
+														<input
+															type="radio"
+															class="mt-0.5 size-3.5 shrink-0 accent-green-900"
+															name="{uid}-opsi-{p.slug}"
+															value={option.slug}
+															checked={picked === option.slug}
+															onchange={() => trip.setChoice(p.slug, option.slug)}
+														/>
+														<span class="min-w-0">
+															<span class="block text-[11px] font-bold">{option.title}</span>
+															<span class="block text-[10px] text-muted">
+																{formatRupiah(option.price)}{option.charge === 'per_unit' ? '/mobil' : '/orang'}
+															</span>
+														</span>
+													</label>
+												{/each}
+											</fieldset>
+											{#if p.slug === 'offroad'}
+												<p class="mt-2 text-[10px] leading-relaxed text-muted">{OFFROAD_PICKUP_NOTE}</p>
 											{/if}
-										</span>
-									</label>
+										{/if}
+									</div>
 								{/each}
 							</div>
 						{/if}
@@ -302,7 +343,9 @@
 							<li class="flex items-start justify-between gap-4 py-3">
 								<div class="min-w-0">
 									<div class="text-xs font-bold">{l.title}</div>
-									{#if l.unit}
+									{#if l.unit && l.option}
+										<div class="text-[11px] text-muted">{unitBreakdownShort(l.unit.count, l.unit.price, l.unit.name)}</div>
+									{:else if l.unit}
 										<div class="text-[11px] text-muted">{unitBreakdown(l.unit.count, l.unit.price, l.unit.capacity, l.unit.name)}</div>
 									{:else if l.flat}
 										<div class="text-[11px] text-muted">Harga tetap</div>
@@ -320,6 +363,9 @@
 						{/each}
 					</ul>
 					<p class="text-[11px] text-muted">Peserta: {pax} orang</p>
+					{#if trip.has('offroad')}
+						<p class="mt-2 text-[11px] leading-relaxed text-muted">{OFFROAD_PICKUP_NOTE}</p>
+					{/if}
 				{/if}
 
 				<div class="mt-4 border-t border-line pt-4" aria-live="polite" aria-atomic="true">
