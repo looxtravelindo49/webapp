@@ -115,6 +115,68 @@ export function optionLineTitle(pkgTitle: string, option: OptionCopy): string {
 	return `${pkgTitle} ${option.title}`;
 }
 
+export type CompareCell = { text: string; kind: 'yes' | 'no' | 'text' };
+
+export type CompareRow = {
+	label: string;
+	cells: [CompareCell, CompareCell];
+};
+
+const yes = (): CompareCell => ({ text: '✓', kind: 'yes' });
+const no = (): CompareCell => ({ text: '—', kind: 'no' });
+const text = (value: string): CompareCell => ({ text: value, kind: 'text' });
+
+function rupiah(amount: number): string {
+	return `Rp ${new Intl.NumberFormat('id-ID').format(amount)}`;
+}
+
+/** Baris tabel perbandingan. Harga mengikuti opsi yang sudah digabung dengan database. */
+export function optionCompareRows(pkg: Pick<Package, 'slug' | 'options' | 'min_pax'>): CompareRow[] {
+	const options = resolvedOptions(pkg);
+	if (options.length < 2) return [];
+	const [left, right] = options;
+	if (pkg.slug === 'offroad') {
+		const leftPax = left.price / 7;
+		const rightPax = right.price / 7;
+		const paxClear = Number.isInteger(leftPax) && Number.isInteger(rightPax);
+		return [
+			{ label: 'Harga per mobil', cells: [text(rupiah(left.price)), text(rupiah(right.price))] },
+			...(paxClear
+				? [{ label: 'Harga per orang (7 org)*', cells: [text(rupiah(leftPax)), text(rupiah(rightPax))] } satisfies CompareRow]
+				: []),
+			{ label: 'Mobil offroad', cells: [yes(), yes()] },
+			{ label: 'Air mineral', cells: [no(), yes()] },
+			{ label: 'Coffee break di hutan', cells: [no(), yes()] },
+			{ label: 'Jas hujan', cells: [no(), yes()] },
+			{
+				label: 'Belum termasuk',
+				cells: [text(left.excludes.join(', ') || '—'), text(right.excludes.join(', ') || '—')]
+			}
+		];
+	}
+	if (pkg.slug === 'rafting') {
+		return [
+			{ label: 'Harga per orang', cells: [text(rupiah(left.price)), text(rupiah(right.price))] },
+			{ label: 'Lokasi / start point', cells: [text('Ciater, Subang'), text('Cipunegara')] },
+			{ label: 'Trek', cells: [text('Trek pendek'), text('9 KM')] },
+			{ label: 'Durasi', cells: [text('20–30 menit'), text('±2 jam')] },
+			{ label: 'Peralatan dan pemandu', cells: [yes(), yes()] },
+			{ label: 'Tiket masuk, parkir, tim rescue, toilet, transportasi lokal', cells: [no(), yes()] },
+			{ label: 'Makan siang', cells: [no(), yes()] },
+			{ label: 'Kelapa muda', cells: [no(), yes()] },
+			{
+				label: 'Minimal peserta',
+				cells: [text(String(pkg.min_pax)), text(String(pkg.min_pax))]
+			},
+			{
+				label: 'Belum termasuk',
+				cells: [text(left.excludes.join(', ')), text(right.excludes.join(', '))]
+			}
+		];
+	}
+	return [];
+}
+
 export function catalogOptionPrice(option: OptionCopy): string {
 	const amount = `Rp${new Intl.NumberFormat('id-ID').format(option.price)}`;
 	if (option.charge === 'per_unit') return `${amount}/mobil`;

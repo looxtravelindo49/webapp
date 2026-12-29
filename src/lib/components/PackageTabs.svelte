@@ -2,6 +2,7 @@
 	import { onMount, type Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
 	import PackageGallery from '#lib/components/PackageGallery.svelte';
+	import PackageOptionTable from '#lib/components/PackageOptionTable.svelte';
 	import { formatRupiah } from '#lib/format.js';
 	import { resolvedOptions } from '#lib/package-options.js';
 	import { activityFromHash, KEGIATAN_EVENT } from '#lib/kegiatan.js';
@@ -356,6 +357,10 @@
 								{#each story ? story.paragraphs : paragraphs(p.body) as para (para)}
 									<p class="mb-4 text-[13px] leading-[1.9]">{para}</p>
 								{/each}
+
+								{#if options.length > 0}
+									<PackageOptionTable pkg={p} />
+								{/if}
 
 								{#if includeItems.length}
 									<h4 class="mt-5 mb-2 text-xs font-extrabold tracking-wider uppercase">Include</h4>

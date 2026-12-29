@@ -113,6 +113,27 @@ describe('PackageTabs (render server)', () => {
 		expect(body).not.toContain('role="tablist"');
 	});
 
+	it('tab Offroad dan Rafting menampilkan penjelasan opsi dan tabel perbandingan', () => {
+		const { body } = render(PackageTabs, {
+			props: {
+				packages: [
+					pkg('offroad', 'Offroad', { price_per_person: 250000, min_pax: 7, pricing_mode: 'per_unit', kapasitas_per_unit: 7, nama_unit: 'mobil' }),
+					pkg('rafting', 'Rafting', { price_per_person: 125000, min_pax: 5 })
+				]
+			}
+		});
+		expect(body).toContain('Basic adalah mobil offroad saja');
+		expect(body).toContain('Plus sudah termasuk air mineral');
+		expect(body).toContain('Perbandingan opsi Offroad');
+		expect(body).toContain('Harga per orang (7 org)*');
+		expect(body).toContain('Jas hujan');
+		expect(body).toContain('Rafting Santai adalah arung jeram ringan');
+		expect(body).toContain('Perbandingan opsi Rafting');
+		expect(body).toContain('Trek pendek');
+		expect(body).not.toContain('Ada dua opsi');
+		expect(body).not.toContain('Rafting Santai: Ciater, Subang');
+	});
+
 	it('merender slot aksi per paket', () => {
 		const action = createRawSnippet<[Package]>((p) => ({
 			render: () => `<button class="aksi">Tambah ${p().title}</button>`

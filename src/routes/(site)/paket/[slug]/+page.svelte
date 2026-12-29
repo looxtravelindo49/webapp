@@ -3,6 +3,7 @@
 	import PackageGallery from '#lib/components/PackageGallery.svelte';
 	import PackageLinks from '#lib/components/PackageLinks.svelte';
 	import PackageOptionCompare from '#lib/components/PackageOptionCompare.svelte';
+	import PackageOptionTable from '#lib/components/PackageOptionTable.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { site } from '#lib/content/site.js';
 	import { formatRupiah } from '#lib/format.js';
@@ -89,6 +90,14 @@
 	</div>
 
 	{#if options.length > 0}
+		{#if story}
+			<div class="mt-8 max-w-3xl">
+				{#each story.paragraphs as paragraph, i (i)}
+					<p class="mt-3 text-sm leading-[1.9]">{paragraph}</p>
+				{/each}
+			</div>
+		{/if}
+		<PackageOptionTable pkg={p} />
 		<PackageOptionCompare pkg={p} />
 	{:else if included.length > 0}
 		<div class="mt-10 max-w-3xl">
@@ -112,7 +121,7 @@
 		</div>
 	{/if}
 
-	{#if body.length > 0}
+	{#if options.length === 0 && body.length > 0}
 		<div class="mt-10 max-w-3xl">
 			<h2 class="text-lg font-black">Deskripsi</h2>
 			{#each body as paragraph, i (i)}
