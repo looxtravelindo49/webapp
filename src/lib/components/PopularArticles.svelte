@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { popularArticlesSection as s } from '#lib/content/popular-articles.js';
 	import type { ArticleSummary } from '#lib/types.js';
+	import { reveal } from '#lib/scroll-motion.js';
 	import ArticleCard from './ArticleCard.svelte';
 
 	let { articles }: { articles: ArticleSummary[] } = $props();
 </script>
 
 {#if articles.length > 0}
-	<section id="artikel-populer" class="wrap py-11 sm:py-16">
+	<section id="artikel-populer" class="wrap py-11 sm:py-16" use:reveal>
 		<div class="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 sm:mb-7">
 			<div>
 				<div class="eyebrow">{s.eyebrow}</div>

@@ -2,6 +2,7 @@
 	import { untrack } from 'svelte';
 	import Button from '#lib/components/Button.svelte';
 	import { GOOGLE_REVIEWS_URL, type PublicReview } from '#lib/content/reviews.js';
+	import { reveal } from '#lib/scroll-motion.js';
 
 	let { reviews, summary = null }: { reviews: PublicReview[]; summary?: string | null } = $props();
 
@@ -143,7 +144,7 @@
 </script>
 
 {#if reviews.length > 0}
-	<section id="ulasan" class="wrap py-11 sm:py-16" aria-labelledby="ulasan-judul">
+	<section id="ulasan" class="wrap py-11 sm:py-16" aria-labelledby="ulasan-judul" use:reveal>
 		<div class="mb-6 max-w-xl sm:mb-8">
 			<div class="eyebrow">Ulasan</div>
 			<h2 id="ulasan-judul" class="my-2 text-[26px] leading-tight font-black tracking-tight sm:text-[30px]">Ulasan dari Google</h2>

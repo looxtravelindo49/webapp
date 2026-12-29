@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { splitClientRows, type ClientLogo } from '#lib/clients.js';
+	import { reveal } from '#lib/scroll-motion.js';
 
 	let { clients }: { clients: readonly ClientLogo[] } = $props();
 
@@ -17,7 +18,7 @@
 </script>
 
 {#if clients.length > 0}
-	<section id="klien" class="border-y border-line bg-cream py-10 sm:py-14" aria-labelledby="klien-judul">
+	<section id="klien" class="border-y border-line bg-cream py-10 sm:py-14" aria-labelledby="klien-judul" use:reveal>
 		<div class="wrap mb-6 text-center">
 			<h2 id="klien-judul" class="text-xl font-black tracking-tight sm:text-2xl">Our Clients</h2>
 		</div>

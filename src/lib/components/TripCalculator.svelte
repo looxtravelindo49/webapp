@@ -19,6 +19,7 @@
 	import { calculateEstimate, MAX_PAX, parsePax } from '#lib/pricing.js';
 	import { getTripContext } from '#lib/trip.svelte.js';
 	import type { Package } from '#lib/types.js';
+	import { reveal } from '#lib/scroll-motion.js';
 	import { normalizeWhatsapp } from '#lib/whatsapp.js';
 	import Button from './Button.svelte';
 
@@ -137,7 +138,7 @@
 		'w-full rounded-md border border-line bg-white px-3 py-2.5 text-xs text-green-900 placeholder:text-muted/70';
 </script>
 
-<section id="konsultasi" tabindex="-1" class="on-dark bg-green-900 py-11 text-white outline-none sm:py-16">
+<section id="konsultasi" tabindex="-1" class="on-dark bg-green-900 py-11 text-white outline-none sm:py-16" use:reveal>
 	<div class="wrap">
 		<div class="mb-7 max-w-xl sm:mb-9">
 			<div class="eyebrow text-accent">ESTIMASI & BOOKING</div>

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import jeepSvg from '../hero/jeep.svg?raw';
+	import raftSvg from '../hero/raft.svg?raw';
 	import {
-		HERO_DESKTOP_MEDIA,
 		HERO_INTERVAL_MS,
-		HERO_MOBILE_MEDIA,
 		formatHeroRupiah,
 		hero,
 		heroCardFromPrice,
@@ -13,6 +13,7 @@
 		isHeroSlideId,
 		type HeroSlideId
 	} from '#lib/content/hero.js';
+	import { reveal, startParallax } from '#lib/scroll-motion.js';
 	import type { Package } from '#lib/types.js';
 	import { FLOAT_WA_NUMBER } from '#lib/whatsapp.js';
 
@@ -24,6 +25,7 @@
 
 	let slide = $state<HeroSlideId>('offroad');
 	let paused = $state(false);
+	let heroEl = $state<HTMLElement | null>(null);
 
 	const offroadOptions = $derived(heroSlideOptions('offroad', packages));
 	const raftingOptions = $derived(heroSlideOptions('rafting', packages));
@@ -65,11 +67,15 @@
 	});
 
 	$effect(() => {
+		if (!heroEl) return;
+		return startParallax(heroEl);
+	});
+
+	$effect(() => {
 		if (typeof window === 'undefined') return;
 		const warm = () => {
-			const mobile = window.matchMedia(HERO_MOBILE_MEDIA).matches;
 			const img = new Image();
-			img.src = mobile ? rafting.fillMobile.src : rafting.fillDesktop.src;
+			img.src = rafting.fill.src;
 		};
 		if (document.readyState === 'complete') warm();
 		else window.addEventListener('load', warm, { once: true });
@@ -82,38 +88,8 @@
 </script>
 
 <svelte:head>
-	<link
-		rel="preload"
-		as="image"
-		href={offroad.fillDesktop.src}
-		type="image/webp"
-		media={HERO_DESKTOP_MEDIA}
-		fetchpriority="high"
-	/>
-	<link
-		rel="preload"
-		as="image"
-		href={offroad.fillMobile.src}
-		type="image/webp"
-		media={HERO_MOBILE_MEDIA}
-		fetchpriority="high"
-	/>
-	<link
-		rel="preload"
-		as="image"
-		href={offroad.popDesktop.src}
-		type="image/webp"
-		media={HERO_DESKTOP_MEDIA}
-		fetchpriority="high"
-	/>
-	<link
-		rel="preload"
-		as="image"
-		href={offroad.popMobile.src}
-		type="image/webp"
-		media={HERO_MOBILE_MEDIA}
-		fetchpriority="high"
-	/>
+	<link rel="preload" as="image" href={offroad.fill.src} type="image/svg+xml" fetchpriority="high" />
+	<link rel="preload" as="image" href={offroad.vehicle.src} type="image/svg+xml" fetchpriority="high" />
 </svelte:head>
 
 <section
@@ -121,20 +97,50 @@
 	data-slide={slide}
 	aria-roledescription="carousel"
 	aria-label="Highlight Offroad dan Rafting"
+	bind:this={heroEl}
 	onmouseenter={() => (paused = true)}
 	onmouseleave={() => (paused = false)}
 >
+	<div class="bg bg-off" aria-hidden="true"></div>
+	<div class="bg bg-raft" aria-hidden="true"></div>
+	<div class="scene scene-off" aria-hidden="true" data-par="0.18">
+		<svg viewBox="0 0 1440 190" preserveAspectRatio="none"
+			><path
+				d="M0 120 Q180 60 360 110 T720 100 T1080 112 T1440 80 L1440 190 L0 190Z"
+				fill="#113A33"
+				opacity=".07"
+			/><path
+				d="M0 160 Q240 110 480 150 T960 140 T1440 150 L1440 190 L0 190Z"
+				fill="#113A33"
+				opacity=".08"
+			/></svg
+		>
+	</div>
+	<div class="scene scene-raft" aria-hidden="true" data-par="0.18">
+		<svg viewBox="0 0 1440 190" preserveAspectRatio="none"
+			><path
+				d="M0 110 Q180 80 360 110 T720 110 T1080 110 T1440 100 L1440 190 L0 190Z"
+				fill="#1E7C8C"
+				opacity=".13"
+			/><path
+				d="M0 150 Q180 125 360 150 T720 150 T1080 150 T1440 145 L1440 190 L0 190Z"
+				fill="#0F4C63"
+				opacity=".12"
+			/></svg
+		>
+	</div>
+
 	<div class="hero-wrap">
 		<div class="copy">
 			<div class="slide-copy" class:on={slide === 'offroad'} data-for="offroad">
-				<p class="eyebrow">{offroad.eyebrow}</p>
+				<p class="eyebrow" use:reveal={0.05}>{offroad.eyebrow}</p>
 				{#if slide === 'offroad'}
-					<h1>{offroad.titleBefore}<em>{offroad.titleEmphasis}</em>{offroad.titleAfter}</h1>
+					<h1 use:reveal={0.12}>{offroad.titleBefore}<em>{offroad.titleEmphasis}</em>{offroad.titleAfter}</h1>
 				{:else}
 					<p class="title">{offroad.titleBefore}<em>{offroad.titleEmphasis}</em>{offroad.titleAfter}</p>
 				{/if}
-				<p class="lead">{offroad.lead}</p>
-				<ul class="prices">
+				<p class="lead" use:reveal={0.2}>{offroad.lead}</p>
+				<ul class="prices" use:reveal={0.28}>
 					{#each offroadOptions as option, i (option.slug)}
 						<li class:alt={i === 1}>
 							<small>{heroOptionLabel('offroad', option)}</small>
@@ -145,7 +151,7 @@
 						</li>
 					{/each}
 				</ul>
-				<div class="cta">
+				<div class="cta" use:reveal={0.36}>
 					<a class="btn btn-lime" href={offroad.ctaHref}>{offroad.ctaLabel}</a>
 					<a class="btn btn-line" href={chatHref} target="_blank" rel="noopener noreferrer" data-wa="hero"
 						>{hero.chatCta.label}</a
@@ -180,7 +186,7 @@
 				</div>
 			</div>
 
-			<div class="cards" role="tablist" aria-label="Pilih highlight">
+			<div class="cards" role="tablist" aria-label="Pilih highlight" use:reveal={0.44}>
 				<button
 					class="card"
 					role="tab"
@@ -188,13 +194,15 @@
 					aria-selected={slide === 'offroad'}
 					onclick={() => go('offroad')}
 				>
-					<img
-						src={offroad.cardImage.src}
-						width={offroad.cardImage.width}
-						height={offroad.cardImage.height}
-						alt={offroad.cardAlt}
-						decoding="async"
-					/>
+					<span class="thumb thumb-off">
+						<img
+							src={offroad.cardArt.src}
+							width={offroad.cardArt.width}
+							height={offroad.cardArt.height}
+							alt=""
+							decoding="async"
+						/>
+					</span>
 					<span class="t"
 						><b>{offroad.cardTitle}</b><small>{heroCardFromPrice(offroadOptions)}</small></span
 					>
@@ -206,14 +214,16 @@
 					aria-selected={slide === 'rafting'}
 					onclick={() => go('rafting')}
 				>
-					<img
-						src={rafting.cardImage.src}
-						width={rafting.cardImage.width}
-						height={rafting.cardImage.height}
-						alt={rafting.cardAlt}
-						loading="lazy"
-						decoding="async"
-					/>
+					<span class="thumb thumb-raft">
+						<img
+							src={rafting.cardArt.src}
+							width={rafting.cardArt.width}
+							height={rafting.cardArt.height}
+							alt=""
+							loading="lazy"
+							decoding="async"
+						/>
+					</span>
 					<span class="t"
 						><b>{rafting.cardTitle}</b><small>{heroCardFromPrice(raftingOptions)}</small></span
 					>
@@ -223,33 +233,20 @@
 
 		<div class="visual">
 			<p class="word" aria-hidden="true">
-				<span class="w-off">{hero.word}</span><span class="w-raft">{hero.word}</span>
+				<span class="word-shift" data-par="-0.12">
+					<span class="w-off">{hero.word}</span><span class="w-raft">{hero.word}</span>
+				</span>
 			</p>
-			<picture>
-				<source media={HERO_MOBILE_MEDIA} srcset={offroad.popMobile.src} type="image/webp" />
-				<img
-					class="pop"
-					src={offroad.popDesktop.src}
-					width={offroad.popDesktop.width}
-					height={offroad.popDesktop.height}
-					alt={offroad.popAlt}
-					decoding="async"
-					fetchpriority="high"
-				/>
-			</picture>
-			<picture>
-				<source media={HERO_MOBILE_MEDIA} srcset={rafting.popMobile.src} type="image/webp" />
-				<img
-					class="pop pop-raft"
-					src={rafting.popDesktop.src}
-					width={rafting.popDesktop.width}
-					height={rafting.popDesktop.height}
-					alt={rafting.popAlt}
-					decoding="async"
-					loading="lazy"
-					fetchpriority="low"
-				/>
-			</picture>
+			<div class="veh veh-off" role="img" aria-label={offroad.vehicleAlt}>
+				<div class="par" data-par="0.22">
+					<div class="bob">{@html jeepSvg}</div>
+				</div>
+			</div>
+			<div class="veh veh-raft" role="img" aria-label={rafting.vehicleAlt}>
+				<div class="par" data-par="0.22">
+					<div class="bob">{@html raftSvg}</div>
+				</div>
+			</div>
 			<div class="dots" role="tablist" aria-label="Slide">
 				<button
 					type="button"
@@ -283,14 +280,54 @@
 		color: var(--green);
 		padding-top: 80px;
 	}
-	.hero::before {
-		content: '';
+	.bg {
 		position: absolute;
 		inset: 0;
 		z-index: -1;
+		transition: opacity 1s ease;
+	}
+	.bg-off {
 		background:
-			radial-gradient(60% 70% at 78% 45%, rgba(17, 58, 51, 0.07), transparent 70%),
-			radial-gradient(40% 50% at 5% 100%, rgba(229, 255, 0, 0.18), transparent 70%);
+			radial-gradient(55% 65% at 76% 42%, rgba(94, 140, 106, 0.28), transparent 72%),
+			radial-gradient(45% 55% at 4% 100%, rgba(229, 255, 0, 0.22), transparent 70%),
+			linear-gradient(180deg, #f3f5ee, #eaf0df);
+	}
+	.bg-raft {
+		background:
+			radial-gradient(55% 65% at 76% 42%, rgba(46, 140, 154, 0.26), transparent 72%),
+			radial-gradient(45% 55% at 4% 100%, rgba(13, 1, 255, 0.08), transparent 70%),
+			linear-gradient(180deg, #eef5f3, #ddecef);
+		opacity: 0;
+	}
+	.hero[data-slide='rafting'] .bg-raft {
+		opacity: 1;
+	}
+	.scene {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 190px;
+		z-index: -1;
+		pointer-events: none;
+		transition: opacity 1s ease;
+	}
+	.scene svg {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		width: 100%;
+		height: 100%;
+		display: block;
+	}
+	.scene-raft {
+		opacity: 0;
+	}
+	.hero[data-slide='rafting'] .scene-raft {
+		opacity: 1;
+	}
+	.hero[data-slide='rafting'] .scene-off {
+		opacity: 0;
 	}
 
 	.hero-wrap {
@@ -432,11 +469,23 @@
 			transform 0.2s,
 			border-color 0.2s;
 	}
-	.card img {
+	.card .thumb {
 		display: block;
 		width: 100%;
 		height: 104px;
-		object-fit: cover;
+		overflow: hidden;
+	}
+	.card .thumb img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+	.thumb-off {
+		background: linear-gradient(180deg, #e6f0cf, #b9d3a0);
+	}
+	.thumb-raft {
+		background: linear-gradient(180deg, #d9eef1, #8fc4c9);
 	}
 	.card .t {
 		display: block;
@@ -476,7 +525,7 @@
 	.word {
 		position: absolute;
 		left: 50%;
-		top: 46%;
+		top: 44%;
 		transform: translate(-50%, -50%);
 		margin: 0;
 		font-weight: 900;
@@ -486,24 +535,29 @@
 		white-space: nowrap;
 		user-select: none;
 	}
-	.word span {
+	.word-shift {
+		display: block;
+		will-change: transform;
+	}
+	.word span span,
+	.word .w-off,
+	.word .w-raft {
 		display: block;
 		color: transparent;
 		background-repeat: no-repeat;
 		background-size: cover;
+		background-position: 50% 50%;
 		-webkit-background-clip: text;
 		background-clip: text;
 		transition: opacity 0.9s ease;
 	}
 	.word .w-off {
-		background-image: url('/images/hero/fill-offroad-desktop.webp');
-		background-position: 50% 60%;
+		background-image: url('/images/hero/fill-forest.svg');
 	}
 	.word .w-raft {
 		position: absolute;
 		inset: 0;
-		background-image: url('/images/hero/fill-rafting-desktop.webp');
-		background-position: 50% 55%;
+		background-image: url('/images/hero/fill-river.svg');
 		opacity: 0;
 	}
 	.hero[data-slide='rafting'] .w-raft {
@@ -512,31 +566,49 @@
 	.hero[data-slide='rafting'] .w-off {
 		opacity: 0;
 	}
-	.pop {
+	.veh {
 		position: absolute;
 		left: 50%;
-		top: 74%;
-		width: min(84%, 560px);
-		height: auto;
-		transform: translate(-50%, -50%);
-		filter: drop-shadow(0 22px 26px rgba(17, 58, 51, 0.28));
+		width: min(86%, 580px);
 		transition: opacity 0.9s ease;
 		pointer-events: none;
 	}
-	.pop-raft {
-		opacity: 0;
-		border-radius: 22px;
+	.veh :global(svg) {
+		display: block;
+		width: 100%;
+		height: auto;
+		filter: drop-shadow(0 18px 18px rgba(17, 58, 51, 0.22));
+	}
+	.veh-off {
+		top: 72%;
+		transform: translate(-50%, -50%);
+	}
+	.veh-raft {
 		top: auto;
-		bottom: 22px;
+		bottom: 118px;
 		width: min(84%, 560px);
 		transform: translate(-50%, 0);
-		filter: drop-shadow(0 18px 24px rgba(17, 58, 51, 0.22));
+		opacity: 0;
 	}
-	.hero[data-slide='rafting'] .pop-raft {
+	.hero[data-slide='rafting'] .veh-raft {
 		opacity: 1;
 	}
-	.hero[data-slide='rafting'] .pop:not(.pop-raft) {
+	.hero[data-slide='rafting'] .veh-off {
 		opacity: 0;
+	}
+	.par {
+		will-change: transform;
+	}
+	.bob {
+		animation: bob 3.6s ease-in-out infinite;
+	}
+	.veh-raft .bob {
+		animation: rock 4.2s ease-in-out infinite;
+	}
+	.veh :global(.wheel) {
+		transform-box: fill-box;
+		transform-origin: center;
+		animation: spin 6s linear infinite;
 	}
 	.dots {
 		position: absolute;
@@ -573,6 +645,29 @@
 			transform: none;
 		}
 	}
+	@keyframes bob {
+		0%,
+		100% {
+			transform: translateY(0) rotate(0);
+		}
+		50% {
+			transform: translateY(-7px) rotate(-0.6deg);
+		}
+	}
+	@keyframes rock {
+		0%,
+		100% {
+			transform: translateY(0) rotate(-1.2deg);
+		}
+		50% {
+			transform: translateY(-6px) rotate(1.2deg);
+		}
+	}
+	@keyframes spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
 
 	@media (max-width: 1100px) {
 		.hero-wrap {
@@ -595,7 +690,7 @@
 			display: flex;
 			flex-direction: column;
 			gap: 0;
-			padding: 8px 16px 28px;
+			padding: 8px 16px 16px;
 			min-height: 0;
 		}
 		.copy {
@@ -623,34 +718,33 @@
 		.visual {
 			order: 3;
 			min-height: 0;
-			height: 260px;
+			height: 268px;
 			margin: 4px -16px 0;
 		}
+		.hero[data-slide='rafting'] .visual {
+			height: 248px;
+		}
 		.word {
-			top: 6%;
+			top: 4%;
 			transform: translate(-50%, 0);
 			font-size: 32.5vw;
 			letter-spacing: -0.055em;
 		}
-		.word .w-off {
-			background-image: url('/images/hero/fill-offroad-mobile.webp');
-		}
-		.word .w-raft {
-			background-image: url('/images/hero/fill-rafting-mobile.webp');
-		}
-		.pop {
+		.veh-off {
 			top: auto;
-			bottom: 4px;
-			width: 78%;
+			bottom: 6px;
+			width: 80%;
 			transform: translate(-50%, 0);
 		}
-		.pop-raft {
-			bottom: 12px;
-			width: 84%;
-			border-radius: 16px;
+		.veh-raft {
+			bottom: 34px;
+			width: 86%;
 		}
 		.dots {
 			display: none;
+		}
+		.scene {
+			height: 90px;
 		}
 		.lead {
 			order: 4;
@@ -683,7 +777,7 @@
 		}
 		.cards {
 			order: 7;
-			margin-top: 14px;
+			margin-top: 12px;
 			gap: 10px;
 		}
 		.card {
@@ -691,17 +785,22 @@
 			width: auto;
 			border-radius: 18px;
 		}
-		.card img {
-			height: 76px;
+		.card .thumb {
+			height: 72px;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.slide-copy.on,
-		.word span,
-		.pop,
+		.word .w-off,
+		.word .w-raft,
+		.veh,
+		.bob,
 		.card,
-		.dots button {
+		.dots button,
+		.bg,
+		.scene,
+		.veh :global(.wheel) {
 			animation: none !important;
 			transition: none !important;
 		}

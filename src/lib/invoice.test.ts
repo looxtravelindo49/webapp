@@ -226,12 +226,12 @@ describe('aset fase 1', () => {
 		expect(hero.word).toBe('LOOX');
 		expect(hero.slides.offroad.ctaHref).toBe('/paket/offroad');
 		expect(hero.slides.rafting.ctaHref).toBe('/paket/rafting');
-		expect(hero.slides.offroad.popDesktop.src).toBe('/images/hero/cut-offroad-desktop.webp');
-		expect(hero.slides.rafting.popDesktop.src).toBe('/images/hero/photo-rafting-desktop.webp');
+		expect(hero.slides.offroad.vehicle.src).toBe('/images/hero/jeep.svg');
+		expect(hero.slides.rafting.vehicle.src).toBe('/images/hero/raft.svg');
 		expect(hero.slides.offroad.titleEmphasis).toBe('Cikole');
-		for (const path of [hero.slides.offroad.fillDesktop.src, hero.slides.rafting.fillMobile.src]) {
-			const bytes = readFileSync(new URL(`../../static${path}`, import.meta.url));
-			expect(bytes.subarray(0, 4).toString('ascii')).toBe('RIFF');
+		for (const path of [hero.slides.offroad.fill.src, hero.slides.rafting.fill.src]) {
+			const text = readFileSync(new URL(`../../static${path}`, import.meta.url), 'utf8');
+			expect(text).toContain('<svg');
 		}
 	});
 

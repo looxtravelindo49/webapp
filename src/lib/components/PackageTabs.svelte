@@ -8,6 +8,7 @@
 	import { activityFromHash, KEGIATAN_EVENT } from '#lib/kegiatan.js';
 	import { packageStory } from '#lib/package-story.js';
 	import { lines, paragraphs } from '#lib/text.js';
+	import { reveal } from '#lib/scroll-motion.js';
 	import type { Package } from '#lib/types.js';
 
 	let {
@@ -198,7 +199,7 @@
 
 <svelte:window onhashchange={() => fromHash(true)} />
 
-<section id="paket" class="wrap py-11 sm:py-16">
+<section id="paket" class="wrap py-11 sm:py-16" use:reveal>
 	<!-- Sasaran hash #kegiatan-*. Satu baris 1px di awal isi, ditumpuk, supaya peramban tanpa JS menggulir ke section. -->
 	<div class="grid" aria-hidden="true">
 		{#each packages as p (p.slug)}

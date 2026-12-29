@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440">
+<defs><linearGradient id="tube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9A3D"/><stop offset="1" stop-color="#EE6418"/></linearGradient></defs>
+<!-- paddle shafts behind -->
+<g stroke="#3A3F3E" stroke-width="8" stroke-linecap="round">
+ <path d="M112 206 L40 330"/><path d="M608 206 L680 330"/>
+</g>
+<!-- back tube -->
+<path d="M92 236 Q92 206 140 204 L580 204 Q628 206 628 236 L628 262 L92 262 Z" fill="#C94E16"/>
+<g transform="translate(150 176) scale(0.92)">
+ <path d="M-24 22 L-44 36 L-40 32 M24 22 L6 40" fill="none" stroke="#C98B62" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M-27 30 Q-28 2 0 0 Q28 2 27 30 L30 96 L-30 96 Z" fill="#D93636"/>
+ <path d="M-5 4 L-5 96 M5 4 L5 96" stroke="#113A33" stroke-width="3" opacity=".3"/>
+ <rect x="-29" y="52" width="58" height="8" fill="#113A33" opacity=".28"/>
+ <rect x="-7" y="-12" width="14" height="16" fill="#C98B62"/>
+ <circle cx="0" cy="-26" r="18" fill="#D9A077"/>
+ <path d="M-21 -28 A21 21 0 0 1 21 -28 L23 -23 L-23 -23 Z" fill="#0D01FF"/>
+ <rect x="-25" y="-25" width="50" height="6" rx="3" fill="#0D01FF"/>
+ <path d="M-12 -42 Q0 -48 12 -42" stroke="#fff" stroke-width="3" fill="none" opacity=".55"/>
+</g>
+<g transform="translate(570 176) scale(0.92)">
+ <path d="M24 22 L44 36 M-24 22 L-6 40" fill="none" stroke="#C98B62" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M-27 30 Q-28 2 0 0 Q28 2 27 30 L30 96 L-30 96 Z" fill="#1F4FD6"/>
+ <path d="M-5 4 L-5 96 M5 4 L5 96" stroke="#113A33" stroke-width="3" opacity=".3"/>
+ <rect x="-29" y="52" width="58" height="8" fill="#113A33" opacity=".28"/>
+ <rect x="-7" y="-12" width="14" height="16" fill="#C98B62"/>
+ <circle cx="0" cy="-26" r="18" fill="#D9A077"/>
+ <path d="M-21 -28 A21 21 0 0 1 21 -28 L23 -23 L-23 -23 Z" fill="#0D01FF"/>
+ <rect x="-25" y="-25" width="50" height="6" rx="3" fill="#0D01FF"/>
+ <path d="M-12 -42 Q0 -48 12 -42" stroke="#fff" stroke-width="3" fill="none" opacity=".55"/>
+</g>
+<g transform="translate(290 168) scale(0.98)">
+ <path d="M-24 22 L-40 50 M24 22 L-14 52" fill="none" stroke="#C98B62" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M-27 30 Q-28 2 0 0 Q28 2 27 30 L30 96 L-30 96 Z" fill="#1F4FD6"/>
+ <path d="M-5 4 L-5 96 M5 4 L5 96" stroke="#113A33" stroke-width="3" opacity=".3"/>
+ <rect x="-29" y="52" width="58" height="8" fill="#113A33" opacity=".28"/>
+ <rect x="-7" y="-12" width="14" height="16" fill="#C98B62"/>
+ <circle cx="0" cy="-26" r="18" fill="#D9A077"/>
+ <path d="M-21 -28 A21 21 0 0 1 21 -28 L23 -23 L-23 -23 Z" fill="#F2C230"/>
+ <rect x="-25" y="-25" width="50" height="6" rx="3" fill="#F2C230"/>
+ <path d="M-12 -42 Q0 -48 12 -42" stroke="#fff" stroke-width="3" fill="none" opacity=".55"/>
+</g>
+<g transform="translate(430 168) scale(0.98)">
+ <path d="M24 22 L40 50 M-24 22 L14 52" fill="none" stroke="#C98B62" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M-27 30 Q-28 2 0 0 Q28 2 27 30 L30 96 L-30 96 Z" fill="#D93636"/>
+ <path d="M-5 4 L-5 96 M5 4 L5 96" stroke="#113A33" stroke-width="3" opacity=".3"/>
+ <rect x="-29" y="52" width="58" height="8" fill="#113A33" opacity=".28"/>
+ <rect x="-7" y="-12" width="14" height="16" fill="#C98B62"/>
+ <circle cx="0" cy="-26" r="18" fill="#D9A077"/>
+ <path d="M-21 -28 A21 21 0 0 1 21 -28 L23 -23 L-23 -23 Z" fill="#F2C230"/>
+ <rect x="-25" y="-25" width="50" height="6" rx="3" fill="#F2C230"/>
+ <path d="M-12 -42 Q0 -48 12 -42" stroke="#fff" stroke-width="3" fill="none" opacity=".55"/>
+</g>
+<path d="M110 250 L610 250 L640 318 L80 318 Z" fill="#34424A"/>
+<g transform="translate(360 196) scale(1.08)">
+ <path d="M-24 22 L-58 50 M24 22 L58 50" fill="none" stroke="#C98B62" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M-27 30 Q-28 2 0 0 Q28 2 27 30 L30 96 L-30 96 Z" fill="#D93636"/>
+ <path d="M-5 4 L-5 96 M5 4 L5 96" stroke="#113A33" stroke-width="3" opacity=".3"/>
+ <rect x="-29" y="52" width="58" height="8" fill="#113A33" opacity=".28"/>
+ <rect x="-7" y="-12" width="14" height="16" fill="#C98B62"/>
+ <circle cx="0" cy="-26" r="18" fill="#D9A077"/>
+ <path d="M-21 -28 A21 21 0 0 1 21 -28 L23 -23 L-23 -23 Z" fill="#0D01FF"/>
+ <rect x="-25" y="-25" width="50" height="6" rx="3" fill="#0D01FF"/>
+ <path d="M-12 -42 Q0 -48 12 -42" stroke="#fff" stroke-width="3" fill="none" opacity=".55"/>
+</g>
+<path d="M60 236 Q36 250 44 300 Q52 346 110 352 L150 330 Q110 320 104 290 Q100 256 118 240 Z" fill="#E25A14"/>
+<path d="M660 236 Q684 250 676 300 Q668 346 610 352 L570 330 Q610 320 616 290 Q620 256 602 240 Z" fill="#E25A14"/>
+<path d="M52 292 Q44 268 92 264 Q220 254 360 256 Q500 254 628 264 Q676 268 668 292 Q664 356 596 372 Q360 394 124 372 Q56 356 52 292 Z" fill="url(#tube)"/>
+<path d="M84 292 Q220 276 360 278 Q500 276 636 292" fill="none" stroke="#FFC48A" stroke-width="9" stroke-linecap="round" opacity=".85"/>
+<path d="M120 330 Q360 362 600 330" fill="none" stroke="#FFF4E0" stroke-width="4" stroke-dasharray="11 9"/>
+<g fill="#113A33" opacity=".5"><rect x="196" y="338" width="28" height="8" rx="4"/><rect x="346" y="346" width="28" height="8" rx="4"/><rect x="496" y="338" width="28" height="8" rx="4"/></g>
+<!-- paddle blades in water beside raft -->
+<g fill="#1F5F8B" stroke="#113A33" stroke-width="3" stroke-linejoin="round">
+ <path d="M40 330 L22 366 Q40 380 58 366 L54 332 Z"/>
+ <path d="M680 330 L698 366 Q680 380 662 366 L666 332 Z"/>
+</g>
+<g fill="#EAF8FF">
+ <path d="M22 392 q-16 -20 2 -40 q0 18 14 22 q10 -14 22 -8 q-12 12 -6 26 z" opacity=".95"/>
+ <path d="M698 392 q16 -20 -2 -40 q0 18 -14 22 q-10 -14 -22 -8 q12 12 6 26 z" opacity=".95"/>
+ <ellipse cx="360" cy="406" rx="270" ry="11" opacity=".7"/>
+ <ellipse cx="110" cy="414" rx="60" ry="6" opacity=".6"/><ellipse cx="610" cy="414" rx="60" ry="6" opacity=".6"/>
+</g>
+</svg>
