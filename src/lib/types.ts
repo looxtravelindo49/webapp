@@ -1,3 +1,12 @@
+/** Opsi harga satu paket (mis. Rafting Santai, Offroad Plus). */
+export type PackageOption = {
+	slug: string;
+	title: string;
+	/** Rupiah utuh: per orang, atau per satuan bila `charge` = `per_unit`. */
+	price: number;
+	charge: 'per_person' | 'per_unit';
+};
+
 /** Paket sebagaimana dikirim ke browser (tipe bersama server dan komponen). */
 export type Package = {
 	id: number;
@@ -29,6 +38,8 @@ export type Package = {
 	cover_alt?: string | null;
 	/** Foto galeri berurutan. Tab kegiatan memakai ini; kosong berarti foto utama. */
 	gallery?: { src: string; alt: string | null }[];
+	/** Opsi harga. Kosong atau tidak ada = paket memakai `price_per_person`. */
+	options?: PackageOption[];
 };
 
 /** Artikel lengkap (halaman artikel dan CMS). */

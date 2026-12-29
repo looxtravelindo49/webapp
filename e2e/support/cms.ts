@@ -52,6 +52,7 @@ export function cleanupPackages(prefix: string): void {
 			if (photo.path.startsWith('/uploads/')) rmSync(join(UPLOAD_DIR, photo.path.slice('/uploads/'.length)), { force: true });
 		}
 		exec('DELETE FROM package_photo WHERE package_id = ?', p.id);
+		exec('DELETE FROM package_option WHERE package_id = ?', p.id);
 		exec('DELETE FROM package WHERE id = ?', p.id);
 	}
 }

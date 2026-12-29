@@ -52,8 +52,11 @@ describe('PackageCatalog', () => {
 		expect(body).toContain('Ciater, Subang');
 		expect(body).not.toContain('Ciater, Lembang');
 		expect(body).toContain('>Offroad Cikole<');
-		expect(body).toContain('Rp249.000');
-		expect(body).toContain('/pax*');
+		expect(body).toContain('Basic Rp1.750.000/mobil');
+		expect(body).toContain('Plus Rp2.100.000/mobil');
+		expect(body).toContain('Rafting Santai mulai Rp125.000/pax');
+		expect(body).toContain('Rafting Extreme Rp350.000/pax');
+		expect(body).toContain('Untuk pencinta tantangan');
 		expect(body).toContain('Min. 7 peserta');
 		expect(body).toContain('Rp125.000');
 		expect(body).toContain('/orang');
@@ -67,7 +70,7 @@ describe('PackageCatalog', () => {
 		expect(body).toContain('md:grid-cols-3');
 		expect(body).toContain('lg:grid-cols-4');
 		expect(body).toContain('line-clamp-2');
-		expect(body).toContain('*Offroad dihitung per mobil (maks. 7 orang/mobil). Harga final dikonfirmasi via WhatsApp.');
+		expect(body).toContain('*Harga per orang untuk 7 peserta dalam 1 mobil.');
 		expect(body).toContain('src="/media/rafting.webp"');
 		expect(body).toContain('alt="Peserta rafting memakai rompi pelampung di tepi sungai"');
 		expect(body).not.toContain('src="/media/river.svg"');

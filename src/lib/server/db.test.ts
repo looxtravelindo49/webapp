@@ -190,7 +190,15 @@ describe('seed', () => {
 		await seed(db);
 		const rows = await listPublishedPackages(db);
 		expect(rows.map((r) => r.title)).toEqual(['Offroad', 'Team Building', 'Rafting', 'Paintball', 'Fun Games']);
-		expect(rows.map((r) => r.price_per_person)).toEqual([249000, 125000, 125000, 125000, 80000]);
+		expect(rows.map((r) => r.price_per_person)).toEqual([250000, 125000, 125000, 125000, 80000]);
+		expect(rows.find((r) => r.slug === 'rafting')?.options?.map((o) => [o.slug, o.price])).toEqual([
+			['santai', 125000],
+			['extreme', 350000]
+		]);
+		expect(rows.find((r) => r.slug === 'offroad')?.options?.map((o) => [o.slug, o.price])).toEqual([
+			['basic', 1750000],
+			['plus', 2100000]
+		]);
 		expect(rows.map((r) => r.min_pax)).toEqual([7, 20, 5, 10, 20]);
 		const paintball = rows.find((r) => r.slug === 'paintball')!;
 		expect(paintball.includes).toContain('40 peluru');

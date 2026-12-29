@@ -14,6 +14,8 @@ export function calc(page: Page) {
 		box: (name: string) => root.getByRole('group', { name: /^Pilih paket/ }).getByRole('checkbox', { name: new RegExp(`^${name}`) }),
 		packageBoxes: root.getByRole('group', { name: /^Pilih paket/ }).getByRole('checkbox'),
 		addon: (name: string | RegExp) => root.getByRole('group', { name: /^Tambahan/ }).getByRole('checkbox', { name }),
+		option: (pkg: string, option: string) =>
+			root.getByRole('group', { name: `Pilih opsi ${pkg}` }).getByRole('radio', { name: new RegExp(`^${option}`) }),
 		summary: root.locator('[aria-live="polite"][aria-atomic="true"]'),
 		send: root.getByRole('button', { name: /Booking via WhatsApp/ }),
 		hint: root.locator('p[id$="-hint"]'),

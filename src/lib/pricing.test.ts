@@ -19,11 +19,11 @@ const pkg = (slug: string, price: number | null, min_pax = 1): Package => ({
 	sort_order: 1
 });
 
-const offroad = pkg('offroad', 250000);
+const outbound = pkg('outbound', 250000);
 const paintball = pkg('paintball', 150000);
-const rafting = pkg('rafting', 200000, 10);
+const flying = pkg('flying-fox', 200000, 10);
 const fun = pkg('fun-games', null);
-const all = [offroad, rafting, paintball, fun];
+const all = [outbound, flying, paintball, fun];
 
 describe('parsePax', () => {
 	it.each([
@@ -42,7 +42,7 @@ describe('parsePax', () => {
 
 describe('calculateEstimate', () => {
 	it('satu paket: 250.000 × 40 = 10.000.000', () => {
-		const e = calculateEstimate(all, ['offroad'], 40);
+		const e = calculateEstimate(all, ['outbound'], 40);
 		expect(e.state).toBe('complete');
 		expect(e.lines).toHaveLength(1);
 		expect(e.lines[0]).toMatchObject({ billedPax: 40, subtotal: 10_000_000, minApplied: false });
@@ -50,25 +50,25 @@ describe('calculateEstimate', () => {
 	});
 
 	it('beberapa paket dijumlahkan', () => {
-		const e = calculateEstimate(all, ['offroad', 'paintball'], 40);
+		const e = calculateEstimate(all, ['outbound', 'paintball'], 40);
 		expect(e.lines.map((l) => l.subtotal)).toEqual([10_000_000, 6_000_000]);
 		expect(e.total).toBe(16_000_000);
 		expect(e.pricedCount).toBe(2);
 	});
 
 	it('menagih minimal peserta bila peserta kurang dari min_pax', () => {
-		const e = calculateEstimate(all, ['rafting'], 4);
+		const e = calculateEstimate(all, ['flying-fox'], 4);
 		expect(e.lines[0]).toMatchObject({ billedPax: 10, minApplied: true, subtotal: 2_000_000 });
 		expect(e.total).toBe(2_000_000);
 	});
 
 	it('tidak menandai min_pax bila peserta mencukupi', () => {
-		const e = calculateEstimate(all, ['rafting'], 10);
+		const e = calculateEstimate(all, ['flying-fox'], 10);
 		expect(e.lines[0]).toMatchObject({ billedPax: 10, minApplied: false });
 	});
 
 	it('sebagian tanpa harga: baris null, tidak masuk total, state partial', () => {
-		const e = calculateEstimate(all, ['offroad', 'fun-games'], 40);
+		const e = calculateEstimate(all, ['outbound', 'fun-games'], 40);
 		expect(e.state).toBe('partial');
 		expect(e.total).toBe(10_000_000);
 		expect(e.unpricedCount).toBe(1);
@@ -89,30 +89,30 @@ describe('calculateEstimate', () => {
 	});
 
 	it('peserta tidak valid: state invalid-pax', () => {
-		const e = calculateEstimate(all, ['offroad'], null);
+		const e = calculateEstimate(all, ['outbound'], null);
 		expect(e.state).toBe('invalid-pax');
 		expect(e.lines).toEqual([]);
 		expect(e.total).toBe(0);
 	});
 
 	it('mengabaikan slug usang', () => {
-		const e = calculateEstimate(all, ['offroad', 'sudah-dihapus'], 10);
-		expect(e.lines.map((l) => l.slug)).toEqual(['offroad']);
+		const e = calculateEstimate(all, ['outbound', 'sudah-dihapus'], 10);
+		expect(e.lines.map((l) => l.slug)).toEqual(['outbound']);
 		expect(e.total).toBe(2_500_000);
 		expect(calculateEstimate(all, ['sudah-dihapus'], 10).state).toBe('empty');
 	});
 
 	it('urutan baris mengikuti urutan paket, bukan urutan pemilihan', () => {
-		const e = calculateEstimate(all, ['paintball', 'offroad'], 1);
-		expect(e.lines.map((l) => l.slug)).toEqual(['offroad', 'paintball']);
+		const e = calculateEstimate(all, ['paintball', 'outbound'], 1);
+		expect(e.lines.map((l) => l.slug)).toEqual(['outbound', 'paintball']);
 	});
 
 	it('menerima Set sebagai pilihan', () => {
-		expect(calculateEstimate(all, new Set(['offroad']), 2).total).toBe(500_000);
+		expect(calculateEstimate(all, new Set(['outbound']), 2).total).toBe(500_000);
 	});
 
 	it('menjaga nilai tetap bilangan bulat pada peserta maksimum', () => {
-		const e = calculateEstimate(all, ['offroad', 'paintball'], 10000);
+		const e = calculateEstimate(all, ['outbound', 'paintball'], 10000);
 		expect(e.total).toBe(4_000_000_000);
 		expect(Number.isInteger(e.total)).toBe(true);
 	});
@@ -134,7 +134,7 @@ describe('harga per satuan', () => {
 		[15, 3, car * 3],
 		[20, 3, car * 3]
 	])('%i peserta → %i mobil, total %i', (pax, units, total) => {
-		const e = calculateEstimate([offroadUnit], ['offroad'], pax);
+		const e = calculateEstimate([jeep], ['jeep-tour'], pax);
 		expect(e.total).toBe(total);
 		expect(e.lines[0]).toMatchObject({
 			subtotal: total,
@@ -146,8 +146,8 @@ describe('harga per satuan', () => {
 
 	it('berlaku lewat pengaturan paket, bukan lewat slug', () => {
 		expect(calculateEstimate([jeep], ['jeep-tour'], 8).total).toBe(car * 2);
-		const plain = pkg('offroad', 249_000, 7);
-		expect(calculateEstimate([plain], ['offroad'], 8).total).toBe(249_000 * 8);
+		const plain = pkg('mobil-wisata', 249_000, 7);
+		expect(calculateEstimate([plain], ['mobil-wisata'], 8).total).toBe(249_000 * 8);
 	});
 
 	it('prefill invoice manual: qty mobil dan harga satu mobil', () => {
@@ -165,10 +165,59 @@ describe('harga per satuan', () => {
 	});
 
 	it('tanpa harga tetap harga menyusul', () => {
-		const bare = { ...offroadUnit, price_per_person: null };
-		const e = calculateEstimate([bare], ['offroad'], 8);
+		const bare = { ...jeep, price_per_person: null };
+		const e = calculateEstimate([bare], ['jeep-tour'], 8);
 		expect(e.state).toBe('quote-only');
 		expect(e.lines[0].subtotal).toBeNull();
 		expect(e.lines[0].unit).toBeUndefined();
+	});
+});
+
+describe('opsi rafting dan offroad', () => {
+	const rafting = { ...pkg('rafting', 125_000, 5), title: 'Rafting' };
+	const offroad = {
+		...pkg('offroad', 250_000, 7),
+		title: 'Offroad',
+		pricing_mode: 'per_unit' as const,
+		kapasitas_per_unit: 7,
+		nama_unit: 'mobil'
+	};
+
+	it('rafting default Santai: peserta × Rp125.000, minimal 5', () => {
+		const e = calculateEstimate([rafting], ['rafting'], 4);
+		expect(e.lines[0]).toMatchObject({
+			title: 'Rafting Santai',
+			price: 125_000,
+			billedPax: 5,
+			minApplied: true,
+			subtotal: 625_000,
+			option: 'santai'
+		});
+	});
+
+	it('rafting Extreme: peserta × Rp350.000', () => {
+		const e = calculateEstimate([rafting], ['rafting'], 5, { rafting: 'extreme' });
+		expect(e.total).toBe(1_750_000);
+		expect(e.lines[0]).toMatchObject({ title: 'Rafting Extreme', option: 'extreme' });
+	});
+
+	it('offroad Basic: ceil(peserta/7) × Rp1.750.000', () => {
+		const e = calculateEstimate([offroad], ['offroad'], 20);
+		expect(e.total).toBe(3 * 1_750_000);
+		expect(e.lines[0]).toMatchObject({
+			title: 'Offroad Basic',
+			option: 'basic',
+			unit: { name: 'mobil', capacity: 7, count: 3, price: 1_750_000 }
+		});
+	});
+
+	it('offroad Plus: 3 mobil × Rp2.100.000', () => {
+		const e = calculateEstimate([offroad], ['offroad'], 20, { offroad: 'plus' });
+		expect(e.total).toBe(6_300_000);
+		expect(e.lines[0].title).toBe('Offroad Plus');
+	});
+
+	it('opsi tidak dikenal kembali ke opsi pertama', () => {
+		expect(calculateEstimate([rafting], ['rafting'], 5, { rafting: 'tidak-ada' }).lines[0].option).toBe('santai');
 	});
 });

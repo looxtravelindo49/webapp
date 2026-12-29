@@ -28,11 +28,11 @@ describe('tambahan kalkulator', () => {
 	});
 
 	it('liwet mengikuti jumlah peserta, dokumentasi harga tetap', () => {
-		const base = calculateEstimate([pkg('offroad', 'Offroad', 250_000)], ['offroad'], 10);
+		const base = calculateEstimate([pkg('outbound', 'Outbound', 250_000)], ['outbound'], 10);
 		const estimate = withAddons(base, ['liwet', 'dok-basic'], 10);
 		expect(estimate.total).toBe(2_500_000 + 500_000 + 700_000);
 		expect(estimate.lines.map((line) => line.title)).toEqual([
-			'Offroad',
+			'Outbound',
 			'Makan siang Liwet di hutan',
 			'Dokumentasi Basic (Foto & Video cinematic, 4 jam)'
 		]);
@@ -41,9 +41,9 @@ describe('tambahan kalkulator', () => {
 	});
 
 	it('tidak menambah apa pun tanpa paket atau peserta valid', () => {
-		const empty = calculateEstimate([pkg('offroad', 'Offroad', 1000)], [], 10);
+		const empty = calculateEstimate([pkg('outbound', 'Outbound', 1000)], [], 10);
 		expect(withAddons(empty, ['liwet'], 10).state).toBe('empty');
-		const invalid = calculateEstimate([pkg('offroad', 'Offroad', 1000)], ['offroad'], null);
+		const invalid = calculateEstimate([pkg('outbound', 'Outbound', 1000)], ['outbound'], null);
 		expect(withAddons(invalid, ['dok-pro'], null).total).toBe(0);
 	});
 });

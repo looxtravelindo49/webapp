@@ -1,4 +1,4 @@
-/** Isi publik `/llms.txt`. Tanpa harga; `/portfolio` tidak dicantumkan. */
+/** Isi publik `/llms.txt`. `/portfolio` tidak dicantumkan. */
 export const llmsTxt = `# Lembang Adventure by Loox Travel
 
 > Lembang Adventure adalah situs aktivitas dan wisata di Lembang dan sekitarnya yang dikelola oleh Loox Travel (PT Loox Travel Luxury). Situs ini membantu perusahaan, kantor, sekolah, komunitas, dan rombongan menyusun trip berisi offroad Land Rover, team building, fun games, paintball, dan rafting.
@@ -12,13 +12,13 @@ export const llmsTxt = `# Lembang Adventure by Loox Travel
 
 ## Aktivitas
 
-- Offroad Cikole Lembang: menyusuri jalur hutan Cikole dengan Land Rover, durasi 1–3 jam, maksimal 7 orang per mobil, minimal 7 peserta. Termasuk Land Rover, supir, tiket masuk Cikole, air mineral, P3K, asuransi, dan coffee break. https://www.lembangadventure.com/paket/offroad
+- Offroad Cikole Lembang: menyusuri jalur hutan Cikole dengan Land Rover, durasi 1–3 jam, maksimal 7 orang per mobil, minimal 7 peserta. Dua opsi per mobil: Basic Rp1.750.000/mobil (mobil offroad saja, tanpa air mineral dan coffee break di hutan; setara Rp250.000/orang untuk 7 peserta dalam 1 mobil) dan Plus Rp2.100.000/mobil (mobil offroad, air mineral, coffee break di hutan, jas hujan). Antar jemput area Lembang: jarak ±5 km gratis; jarak >5 km + Rp150.000/mobil. https://www.lembangadventure.com/paket/offroad
 - Team Building Lembang: permainan kelompok terarah untuk komunikasi dan kerja sama tim, setengah hari, minimal 20 peserta, titik kumpul Cikole atau di villa/hotel tempat menginap. Termasuk game master, fasilitator, sound system, dan area. https://www.lembangadventure.com/paket/team-building
 - Fun Games Lembang: permainan kelompok ringan untuk peserta lintas usia, minimal 20 peserta, titik kumpul Cikole atau di villa/hotel. Termasuk pemandu dan sound system. https://www.lembangadventure.com/paket/fun-games
 - Paintball Lembang: permainan strategi beregu di kawasan Cikole, minimal 10 peserta. Termasuk pemandu, 40 peluru, perlengkapan pelindung, dan area bermain. https://www.lembangadventure.com/paket/paintball
-- Rafting (Arung Jeram): arung jeram di Ciater, Subang, durasi 20–30 menit, minimal 5 peserta, titik kumpul Cikole. Termasuk peralatan rafting dan pemandu. https://www.lembangadventure.com/paket/rafting
+- Rafting (Arung Jeram): dua opsi. Rafting Santai Rp125.000/orang di Ciater, Subang, durasi 20–30 menit, minimal 5 peserta, termasuk peralatan rafting dan pemandu; belum termasuk transport, makan, dan dokumentasi. Rafting Extreme Rp350.000/orang, start point Cipunegara, trek 9 KM, durasi ±2 jam, minimal 5 peserta; termasuk tiket masuk area, parkir, perahu dan perlengkapan, pemandu, tim rescue, kamar mandi/toilet, transportasi lokal, makan siang, dan kelapa muda; belum termasuk transportasi menuju/pulang dari start point dan pengeluaran pribadi. https://www.lembangadventure.com/paket/rafting
 
-Transportasi, makan, dan dokumentasi tidak termasuk dalam paket aktivitas, tetapi dokumentasi dan makan siang dapat ditambahkan saat menyusun estimasi.
+Transportasi, makan, dan dokumentasi tidak termasuk dalam paket aktivitas lain, tetapi dokumentasi dan makan siang dapat ditambahkan saat menyusun estimasi. Rafting Extreme sudah termasuk makan siang dan transportasi lokal.
 
 ## Cara merencanakan trip
 

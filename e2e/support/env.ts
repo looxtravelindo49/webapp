@@ -9,10 +9,8 @@ export const DEFAULT_ADMIN_LOGIN = 'admin@looxtravel';
 export const DEFAULT_ADMIN_PASSWORD = '12345678';
 export const WA_NUMBER = '6282120209900';
 
-/** Harga fixture (rupiah per orang). Menimpa harga seed Offroad, Rafting, dan Paintball. Team Building dan Fun Games tetap harga seed. */
+/** Harga fixture Paintball (rupiah per orang). Offroad dan Rafting memakai harga opsi seed. Team Building dan Fun Games tetap harga seed. */
 export const PRICES = {
-	offroad: { price: 250_000, minPax: 1 },
-	rafting: { price: 200_000, minPax: 10 },
 	paintball: { price: 150_000, minPax: 1 }
 } as const;
 

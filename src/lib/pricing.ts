@@ -1,3 +1,4 @@
+import { findOption, optionLineTitle, resolvedOptions } from './package-options';
 import type { Package } from './types';
 
 export const MAX_PAX = 10000;
@@ -38,6 +39,8 @@ export type EstimateLine = {
 	addon?: boolean;
 	/** Harga tetap, tidak dikali peserta. */
 	flat?: boolean;
+	/** Slug opsi terpilih, bila paket punya opsi. */
+	option?: string;
 };
 
 export type EstimateState =
@@ -102,18 +105,43 @@ export type ManualPrefill = {
 /**
  * Isi baris invoice manual dari paket. Mode per satuan mengisi qty = jumlah satuan
  * dan harga = harga satu satuan penuh, plus nama satuan agar rinciannya tersimpan.
+ * Paket beropsi memakai opsi pertama (Basic / Santai) kecuali `optionSlug` diisi.
  */
 export function manualPackagePrefill(
 	pkg: {
+		slug?: string;
 		title: string;
 		price: number | null;
 		pricing_mode?: Package['pricing_mode'];
 		kapasitas_per_unit?: number | null;
 		nama_unit?: string | null;
+		options?: Package['options'];
 	},
-	paxText: string
+	paxText: string,
+	optionSlug?: string
 ): ManualPrefill {
 	const parsed = parsePax(paxText);
+	const option = pkg.slug ? findOption({ slug: pkg.slug, options: pkg.options }, optionSlug) : null;
+	if (option?.charge === 'per_unit') {
+		const capacity = isUnitCapacity(pkg.kapasitas_per_unit) ? pkg.kapasitas_per_unit : 7;
+		const units = Math.ceil((parsed ?? 1) / capacity);
+		return {
+			deskripsi: optionLineTitle(pkg.title, option),
+			qty: String(units),
+			harga: String(option.price),
+			unitName: unitLabel(pkg.nama_unit ?? 'mobil'),
+			capacity: String(capacity)
+		};
+	}
+	if (option?.charge === 'per_person') {
+		return {
+			deskripsi: optionLineTitle(pkg.title, option),
+			qty: paxText.trim() || '1',
+			harga: String(option.price),
+			unitName: '',
+			capacity: ''
+		};
+	}
 	if (usesUnitPricing(pkg) && pkg.price !== null && isUnitCapacity(pkg.kapasitas_per_unit)) {
 		const quote = perUnitQuote(parsed ?? 1, pkg.price, pkg.kapasitas_per_unit);
 		return {
@@ -133,15 +161,19 @@ export function manualPackagePrefill(
 	};
 }
 
+export type OptionChoices = Record<string, string>;
+
 /**
  * Estimasi trip. Mode per orang: `subtotal = harga × max(peserta, min_pax)`.
  * Mode per satuan: `subtotal = ceil(peserta / kapasitas) × (kapasitas × harga)`.
+ * Paket beropsi memakai harga opsi: rafting per orang, offroad per mobil (harga opsi sudah per mobil).
  * Urutan baris mengikuti urutan `packages`; slug yang tidak ada di `packages` diabaikan.
  */
 export function calculateEstimate(
 	packages: readonly Package[],
 	selected: Iterable<string>,
-	pax: number | null
+	pax: number | null,
+	choices: OptionChoices = {}
 ): Estimate {
 	const chosen = new Set(selected);
 	const picked = packages.filter((p) => chosen.has(p.slug));
@@ -153,6 +185,37 @@ export function calculateEstimate(
 	}
 
 	const lines: EstimateLine[] = picked.map((p) => {
+		const option = resolvedOptions(p).length > 0 ? findOption(p, choices[p.slug]) : null;
+		if (option) {
+			const title = optionLineTitle(p.title, option);
+			if (option.charge === 'per_unit') {
+				const capacity = isUnitCapacity(p.kapasitas_per_unit) ? p.kapasitas_per_unit : 7;
+				const units = Math.ceil(pax / capacity);
+				const billedPax = units * capacity;
+				return {
+					slug: p.slug,
+					title,
+					price: option.price,
+					minPax: p.min_pax,
+					billedPax,
+					minApplied: false,
+					subtotal: units * option.price,
+					unit: { name: unitLabel(p.nama_unit ?? 'mobil'), capacity, count: units, price: option.price },
+					option: option.slug
+				};
+			}
+			const billedPax = Math.max(pax, p.min_pax);
+			return {
+				slug: p.slug,
+				title,
+				price: option.price,
+				minPax: p.min_pax,
+				billedPax,
+				minApplied: p.min_pax > pax,
+				subtotal: option.price * billedPax,
+				option: option.slug
+			};
+		}
 		const capacity = p.kapasitas_per_unit;
 		if (p.pricing_mode === 'per_unit' && isUnitCapacity(capacity)) {
 			const price = p.price_per_person;

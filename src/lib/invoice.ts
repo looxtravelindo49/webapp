@@ -36,6 +36,8 @@ export type StoredLine = {
 	unitPrice?: number;
 	capacity?: number;
 	unitName?: string;
+	/** Slug opsi paket, bila baris memakai opsi. */
+	optionSlug?: string;
 	/** Catatan Include, satu butir per baris. Kosong pada invoice lama. */
 	includes?: string;
 	/** Cara hitung baris fee. `feeRate` persen = perseratus persen (1000 = 10,00%). Nominal = rupiah. */
@@ -202,6 +204,7 @@ export function storedLinesFromEstimate(lines: readonly EstimateLine[]): StoredL
 			row.capacity = l.unit.capacity;
 			row.unitName = l.unit.name;
 		}
+		if (l.option) row.optionSlug = l.option;
 		return row;
 	});
 }
@@ -232,6 +235,9 @@ export function parseStoredLines(raw: string): StoredLine[] {
 			kind: row.kind === 'bebas' ? 'bebas' : row.kind === 'addon' ? 'addon' : row.kind === 'fee' ? 'fee' : 'paket',
 			...(row.flat === true ? { flat: true } : {})
 		};
+		if (typeof row.optionSlug === 'string' && /^[a-z0-9-]{1,40}$/.test(row.optionSlug)) {
+			line.optionSlug = row.optionSlug;
+		}
 		if (typeof row.includes === 'string') {
 			const includes = row.includes.replace(/\r\n/g, '\n').trim();
 			if (includes) line.includes = includes.slice(0, 4000);
@@ -276,7 +282,8 @@ export function estimateFromStored(lines: readonly StoredLine[], total: number |
 		...(l.flat ? { flat: true } : {}),
 		...(l.pricingMode === 'per_unit' && l.units && l.unitPrice !== undefined && l.capacity && l.unitName
 			? { unit: { name: l.unitName, capacity: l.capacity, count: l.units, price: l.unitPrice } }
-			: {})
+			: {}),
+		...(l.optionSlug ? { option: l.optionSlug } : {})
 	}));
 	const unpricedCount = lines.filter((l) => l.subtotal === null).length;
 	const pricedCount = lines.length - unpricedCount;

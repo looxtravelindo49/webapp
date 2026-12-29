@@ -10,8 +10,8 @@ const pkg = (slug: string, title: string, price: number | null, min_pax = 1): Pa
 	duration: null, price_per_person: price, min_pax, published: 1, sort_order: 1
 });
 const packages = [
-	pkg('offroad', 'Offroad', 250000),
-	pkg('rafting', 'Rafting', 200000, 10),
+	pkg('outbound', 'Outbound', 250000),
+	pkg('flying-fox', 'Flying Fox', 200000, 10),
 	pkg('fun-games', 'Fun Games', null)
 ];
 
@@ -29,12 +29,12 @@ describe('formatPlanDate', () => {
 
 describe('teks total dan baris', () => {
 	it('complete: rupiah tanpa catatan', () => {
-		const e = calculateEstimate(packages, ['offroad'], 40);
+		const e = calculateEstimate(packages, ['outbound'], 40);
 		expect(totalText(e)).toBe('Rp 10.000.000');
 		expect(totalNote(e)).toBe('');
 	});
 	it('partial: ada catatan', () => {
-		const e = calculateEstimate(packages, ['offroad', 'fun-games'], 40);
+		const e = calculateEstimate(packages, ['outbound', 'fun-games'], 40);
 		expect(totalText(e)).toBe('Rp 10.000.000');
 		expect(totalNote(e)).toBe('belum termasuk paket tanpa harga');
 	});
@@ -42,7 +42,7 @@ describe('teks total dan baris', () => {
 		expect(totalText(calculateEstimate(packages, ['fun-games'], 40))).toBe('Dibahas via WhatsApp');
 	});
 	it('lineText: harga, minimal peserta, dan harga menyusul', () => {
-		const e = calculateEstimate(packages, ['offroad', 'rafting', 'fun-games'], 4);
+		const e = calculateEstimate(packages, ['outbound', 'flying-fox', 'fun-games'], 4);
 		expect(e.lines.map(lineText)).toEqual([
 			'4 x Rp 250.000 = Rp 1.000.000',
 			'10 x Rp 200.000 = Rp 2.000.000 (minimal 10 peserta)',
@@ -50,13 +50,13 @@ describe('teks total dan baris', () => {
 		]);
 	});
 	it('lineText per satuan: mobil penuh', () => {
-		const offroad = {
-			...pkg('offroad', 'Offroad', 249000, 7),
+		const jeep = {
+			...pkg('jeep-tour', 'Jeep Tour', 249000, 7),
 			pricing_mode: 'per_unit' as const,
 			kapasitas_per_unit: 7,
 			nama_unit: 'mobil'
 		};
-		const e = calculateEstimate([offroad], ['offroad'], 20);
+		const e = calculateEstimate([jeep], ['jeep-tour'], 20);
 		expect(lineText(e.lines[0])).toBe(unitBreakdown(3, 7 * 249_000, 7, 'mobil'));
 		expect(lineText(e.lines[0])).toBe('3 mobil × Rp 1.743.000 (maks. 7 orang/mobil)');
 	});
@@ -80,11 +80,11 @@ describe('buildConfirmationMessage', () => {
 	};
 
 	it('memuat detail, estimasi, dan tautan invoice tanpa menyebut PDF', () => {
-		const text = msg(['offroad', 'rafting']);
+		const text = msg(['outbound', 'flying-fox']);
 		expect(text).toContain('Halo Lembang Adventure, aku barusan hitung di kalkulator website.');
 		expect(text).toContain('Nama PIC / Perusahaan: Tim Alfa');
 		expect(text).toContain('Nomor WhatsApp: +6281234567890');
-		expect(text).toContain('Paket: Offroad, Rafting');
+		expect(text).toContain('Paket: Outbound, Flying Fox');
 		expect(text).toContain('Jumlah peserta: 40 orang');
 		expect(text).toContain('Tanggal: Belum ditentukan');
 		expect(text).toContain('Estimasi: Rp 18.000.000');
@@ -96,13 +96,13 @@ describe('buildConfirmationMessage', () => {
 	});
 
 	it('menyertakan tanggal dan catatan', () => {
-		const text = msg(['offroad'], { planDate: '2026-11-20', notes: '  Ada vegetarian  ' });
+		const text = msg(['outbound'], { planDate: '2026-11-20', notes: '  Ada vegetarian  ' });
 		expect(text).toContain('Tanggal: 20 November 2026');
 		expect(text).toContain('Catatan: Ada vegetarian');
 	});
 
 	it('sebagian tanpa harga disebut di samping estimasi', () => {
-		expect(msg(['offroad', 'fun-games'])).toContain('Estimasi: Rp 10.000.000 (belum termasuk paket tanpa harga)');
+		expect(msg(['outbound', 'fun-games'])).toContain('Estimasi: Rp 10.000.000 (belum termasuk paket tanpa harga)');
 	});
 
 	it('semua tanpa harga: Dibahas via WhatsApp', () => {
@@ -113,13 +113,13 @@ describe('buildConfirmationMessage', () => {
 
 	it('menyebut tambahan tanpa memasukkannya ke daftar paket', () => {
 		const pax = 10;
-		const estimate = withAddons(calculateEstimate(packages, ['offroad'], pax), ['liwet', 'dok-pro', 'dok-basic'], pax);
-		const text = msg(['offroad'], {
+		const estimate = withAddons(calculateEstimate(packages, ['outbound'], pax), ['liwet', 'dok-pro', 'dok-basic'], pax);
+		const text = msg(['outbound'], {
 			pax,
 			estimate,
 			titles: estimate.lines.filter((line) => !line.addon).map((line) => line.title)
 		});
-		expect(text).toContain('Paket: Offroad');
+		expect(text).toContain('Paket: Outbound');
 		expect(text).toContain('Tambahan: Makan siang Liwet di hutan — 10 x Rp 50.000 = Rp 500.000');
 		expect(text).toContain('Tambahan: Dokumentasi Basic (Foto & Video cinematic, 4 jam) — Rp 700.000');
 		expect(text).not.toContain('Dokumentasi Pro');

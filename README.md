@@ -16,7 +16,7 @@ npm run build && npm start   # build produksi (adapter-node)
 
 Migrasi (`migrations/*.sql`) dan seed berjalan otomatis saat server start. Seed hanya mengisi paket jika tabel
 `package` kosong. Sekali jalan (penanda `owner_catalog_2026_10`) harga yang dikonfirmasi pemilik ditulis ke lima paket
-bawaan: Offroad Rp249.000 min. 7 (per mobil), Team Building Rp125.000 min. 20, Rafting Rp125.000 min. 5,
+bawaan: Offroad Basic Rp1.750.000/mobil dan Plus Rp2.100.000/mobil min. 7, Team Building Rp125.000 min. 20, Rafting Santai Rp125.000 dan Extreme Rp350.000 min. 5,
 Paintball Rp125.000 min. 10 (termasuk 40 peluru), Fun Games Rp80.000 min. 20. Teks "100 peluru" diganti "40 peluru".
 Setelah penanda itu ada, ubahan admin tidak ditimpa lagi.
 
@@ -25,7 +25,7 @@ Setelah penanda itu ada, ubahan admin tidak ditimpa lagi.
 Section "Konsultasikan Tripmu" (`#konsultasi`) menghitung estimasi di browser. Paket **per orang** (bawaan):
 `harga per orang × max(peserta, min_pax)`. Paket **per satuan** (Offroad: kapasitas 7, nama satuan mobil):
 jumlah satuan = pembulatan ke atas dari peserta ÷ kapasitas, total = jumlah satuan × (kapasitas × harga per orang).
-Satu mobil Offroad pada harga Rp249.000 = Rp1.743.000. Rinciannya, misalnya `3 mobil × Rp 1.743.000 (maks. 7 orang/mobil)`,
+Satu mobil Offroad Basic = Rp1.750.000; Plus = Rp2.100.000. Rinciannya, misalnya `3 mobil × Rp 2.100.000`,
 ikut ke invoice dan pesan WhatsApp. Paket tanpa harga tampil "Harga menyusul" dan tidak masuk total; bila semua paket
 terpilih tanpa harga, totalnya "Dibahas via WhatsApp". Harga, `min_pax`, dan cara hitung dibaca dari tabel `package`
 (bisa diubah di admin). Harga per orang yang sudah dikunci di CMS tidak diubah oleh alur ini.

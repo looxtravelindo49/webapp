@@ -1,6 +1,6 @@
 import type { PackageValues } from '#lib/package-form.js';
 import { slugify, uniqueSlug } from '#lib/slug.js';
-import type { Package } from '#lib/types.js';
+import type { Package, PackageOption } from '#lib/types.js';
 import { all, column, one, run, scalar, transaction, type Db, type Queryable } from './db';
 
 export type { Package };
@@ -8,9 +8,46 @@ export type { Package };
 const columns = `id, slug, title, summary, body, includes, notes, image, image_alt, duration,
 	price_per_person, min_pax, pricing_mode, kapasitas_per_unit, nama_unit, published, sort_order`;
 
+type OptionRow = PackageOption & { package_id: number };
+
+async function optionsByPackage(db: Queryable, ids: number[]): Promise<Map<number, PackageOption[]>> {
+	const map = new Map<number, PackageOption[]>();
+	if (ids.length === 0) return map;
+	const placeholders = ids.map(() => '?').join(', ');
+	const rows = await all<OptionRow>(
+		db,
+		`SELECT package_id, slug, title, price, charge FROM package_option
+		 WHERE package_id IN (${placeholders}) ORDER BY sort_order, id`,
+		ids
+	);
+	for (const row of rows) {
+		const list = map.get(row.package_id) ?? [];
+		list.push({
+			slug: row.slug,
+			title: row.title,
+			price: Number(row.price),
+			charge: row.charge === 'per_unit' ? 'per_unit' : 'per_person'
+		});
+		map.set(row.package_id, list);
+	}
+	return map;
+}
+
+async function withOptions(db: Queryable, rows: Package[]): Promise<Package[]> {
+	const options = await optionsByPackage(
+		db,
+		rows.map((row) => row.id)
+	);
+	return rows.map((row) => {
+		const list = options.get(row.id);
+		return list?.length ? { ...row, options: list } : row;
+	});
+}
+
 /** Paket terbit, urut menurut sort_order lalu id. */
-export function listPublishedPackages(db: Queryable): Promise<Package[]> {
-	return all<Package>(db, `SELECT ${columns} FROM package WHERE published = 1 ORDER BY sort_order, id`);
+export async function listPublishedPackages(db: Queryable): Promise<Package[]> {
+	const rows = await all<Package>(db, `SELECT ${columns} FROM package WHERE published = 1 ORDER BY sort_order, id`);
+	return withOptions(db, rows);
 }
 
 const PACKAGE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -18,7 +55,14 @@ const PACKAGE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Paket terbit untuk halaman `/paket/[slug]`. Slug lain dan draft dianggap tidak ada. */
 export async function getPublishedPackageBySlug(db: Queryable, slug: string): Promise<(Package & { updated_at: string }) | null> {
 	if (!PACKAGE_SLUG.test(slug)) return null;
-	return one<Package & { updated_at: string }>(db, `SELECT ${columns}, updated_at FROM package WHERE published = 1 AND slug = ?`, [slug]);
+	const row = await one<Package & { updated_at: string }>(
+		db,
+		`SELECT ${columns}, updated_at FROM package WHERE published = 1 AND slug = ?`,
+		[slug]
+	);
+	if (!row) return null;
+	const [withOption] = await withOptions(db, [row]);
+	return { ...withOption, updated_at: row.updated_at };
 }
 
 /** Entri sitemap halaman detail paket terbit. */
@@ -98,6 +142,7 @@ export function deletePackage(db: Db, id: number): Promise<DeleteResult> {
 		if (!current) return { ok: false };
 		const photos = await column<string>(tx, 'SELECT path FROM package_photo WHERE package_id = ? ORDER BY sort_order, id', [id]);
 		await run(tx, 'DELETE FROM package_photo WHERE package_id = ?', [id]);
+		await run(tx, 'DELETE FROM package_option WHERE package_id = ?', [id]);
 		await run(tx, 'DELETE FROM package WHERE id = ?', [id]);
 		return { ok: true, image: current.image, photos };
 	});

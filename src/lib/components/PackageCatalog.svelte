@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { catalogAlt, catalogImage, catalogLocation, catalogMatches, catalogPrice, catalogProfile, CATALOG_FILTERS, unitPriceNote, type CatalogFilterId } from '#lib/catalog.js';
+	import { catalogAlt, catalogImage, catalogLocation, catalogMatches, catalogOptionLabel, catalogOptions, catalogPrice, catalogProfile, CATALOG_FILTERS, unitPriceNote, type CatalogFilterId } from '#lib/catalog.js';
 	import { openKegiatan } from '#lib/kegiatan.js';
 	import type { Package } from '#lib/types.js';
 
@@ -56,6 +56,7 @@
 				{#each packages as p (p.slug)}
 					{@const profile = catalogProfile(p.slug)}
 					{@const price = catalogPrice(p)}
+					{@const options = catalogOptions(p)}
 					{@const show = catalogMatches(p.slug, filter)}
 					<li class="min-w-0 {show ? '' : 'hidden'}">
 						<article class="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white">
@@ -95,9 +96,26 @@
 								{/if}
 								<div class="mt-auto border-t border-line pt-3">
 									<p class="text-[11px] text-muted sm:text-[12.5px]">Min. {p.min_pax.toLocaleString('id-ID')} peserta</p>
-									<p class="mt-1 mb-3 text-[15px] font-extrabold sm:text-lg">
-										{price.amount}{#if price.unit}<small class="text-xs font-semibold text-muted">{price.unit}</small>{/if}
-									</p>
+									{#if options.length > 0}
+										<div class="mt-1 mb-3 grid gap-1.5">
+											{#each options as option (option.slug)}
+												{#if option.premium}
+													<p class="rounded-lg bg-green-900 px-2.5 py-2 text-[11px] leading-snug font-extrabold text-white sm:text-xs">
+														{#if option.badge}
+															<span class="mb-1 inline-block rounded-md bg-lime px-1.5 py-0.5 text-[10px] font-bold text-green-900">{option.badge}</span>
+														{/if}
+														<span class="block">{catalogOptionLabel(option, p.slug)}</span>
+													</p>
+												{:else}
+													<p class="text-[12px] leading-snug font-extrabold sm:text-[13px]">{catalogOptionLabel(option, p.slug)}</p>
+												{/if}
+											{/each}
+										</div>
+									{:else}
+										<p class="mt-1 mb-3 text-[15px] font-extrabold sm:text-lg">
+											{price.amount}{#if price.unit}<small class="text-xs font-semibold text-muted">{price.unit}</small>{/if}
+										</p>
+									{/if}
 									<a
 										href="/paket/{p.slug}"
 										class="block rounded-[10px] bg-green-100 px-2 py-2.5 text-center text-[12.5px] font-bold text-green-800 hover:bg-[#d6e5df] sm:py-[11px] sm:text-sm"

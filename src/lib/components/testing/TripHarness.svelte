@@ -17,7 +17,8 @@
 		date = '',
 		notes = '',
 		whatsapp = '',
-		addons = []
+		addons = [],
+		choices = {}
 	}: {
 		packages: Package[];
 		waNumber?: string | null;
@@ -28,6 +29,7 @@
 		notes?: string;
 		whatsapp?: string;
 		addons?: string[];
+		choices?: Record<string, string>;
 	} = $props();
 
 	const trip = setTripContext();
@@ -39,6 +41,7 @@
 		trip.notes = notes;
 		trip.whatsapp = whatsapp;
 		trip.addons = normalizeAddonIds(addons);
+		trip.choices = { ...choices };
 	});
 </script>
 

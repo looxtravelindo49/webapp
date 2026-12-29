@@ -41,10 +41,17 @@ export function unitBreakdown(count: number, unitPrice: number, capacity: number
 	return `${n(count)} ${unitName} × ${formatRupiah(unitPrice)} (maks. ${n(capacity)} orang/${unitName})`;
 }
 
+/** "3 mobil × Rp 2.100.000" untuk opsi yang harganya sudah per satuan. */
+export function unitBreakdownShort(count: number, unitPrice: number, unitName: string): string {
+	const n = (value: number) => value.toLocaleString('id-ID');
+	return `${n(count)} ${unitName} × ${formatRupiah(unitPrice)}`;
+}
+
 /** Rincian satu baris: "40 x Rp 250.000 = Rp 10.000.000", rincian per satuan, atau "Harga menyusul". */
 export function lineText(l: EstimateLine): string {
 	if (l.price === null || l.subtotal === null) return 'Harga menyusul';
 	if (l.flat) return formatRupiah(l.subtotal);
+	if (l.unit && l.option) return unitBreakdownShort(l.unit.count, l.unit.price, l.unit.name);
 	if (l.unit) return unitBreakdown(l.unit.count, l.unit.price, l.unit.capacity, l.unit.name);
 	const base = `${l.billedPax} x ${formatRupiah(l.price)} = ${formatRupiah(l.subtotal)}`;
 	return l.minApplied ? `${base} (minimal ${l.minPax} peserta)` : base;

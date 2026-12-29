@@ -31,7 +31,7 @@ export const paymentPolicy = {
 		},
 		{
 			title: 'Perubahan peserta',
-			body: 'Perubahan peserta: tambah sampai H-3 dengan harga per orang yang sama sesuai ketersediaan; kurangi sampai H-7 tanpa potong DP selama tetap di atas minimal peserta; lewat H-7 tagihan dihitung dari jumlah yang dikonfirmasi. Offroad ditagih per mobil (maks. 7 orang/mobil): jumlah mobil = pembulatan ke atas dari peserta dibagi 7; satu mobil = 7 × harga per orang (saat ini Rp249.000, yaitu Rp1.743.000), termasuk mobil yang tidak penuh.'
+			body: 'Perubahan peserta: tambah sampai H-3 dengan harga per orang yang sama sesuai ketersediaan; kurangi sampai H-7 tanpa potong DP selama tetap di atas minimal peserta; lewat H-7 tagihan dihitung dari jumlah yang dikonfirmasi. Offroad ditagih per mobil (maks. 7 orang/mobil): jumlah mobil = pembulatan ke atas dari peserta dibagi 7. Basic Rp1.750.000/mobil (Rp250.000/orang untuk 7 peserta dalam 1 mobil); Plus Rp2.100.000/mobil. Mobil yang tidak penuh tetap ditagih penuh.'
 		},
 		{
 			title: 'Cuaca ekstrem',

@@ -30,7 +30,7 @@ export const CONTENT_FIX_KEY = 'owner_catalog_2026_10';
 
 /** Harga dan minimal peserta yang dikonfirmasi. Jangan tambah paket lain di sini. */
 export const CONFIRMED_PRICES: { slug: string; price: number; min_pax: number }[] = [
-	{ slug: 'offroad', price: 249_000, min_pax: 7 },
+	{ slug: 'offroad', price: 250_000, min_pax: 7 },
 	{ slug: 'team-building', price: 125_000, min_pax: 20 },
 	{ slug: 'fun-games', price: 80_000, min_pax: 20 },
 	{ slug: 'paintball', price: 125_000, min_pax: 10 },
@@ -58,7 +58,7 @@ export const seedPackages: SeedPackage[] = [
 		image_alt: 'Ilustrasi jeep di hutan pinus; ganti dengan dokumentasi asli.',
 		duration: '2-3 Jam',
 		min_pax: 7,
-		price_per_person: 249_000,
+		price_per_person: 250_000,
 		pricing_mode: 'per_unit',
 		kapasitas_per_unit: 7,
 		nama_unit: 'mobil'
@@ -270,7 +270,31 @@ export async function seed(db: Db): Promise<void> {
 			await applyConfirmedContent(tx);
 			await run(tx, 'INSERT OR IGNORE INTO setting (key, value) VALUES (?, ?)', [CONTENT_FIX_KEY, '1']);
 		}
+		await ensurePackageOptions(tx);
 	});
+}
+
+/** Opsi Rafting dan Offroad. INSERT OR IGNORE: harga yang sudah ada tidak ditimpa. */
+export async function ensurePackageOptions(tx: Queryable): Promise<void> {
+	const rows: { slug: string; option: string; title: string; price: number; charge: 'per_person' | 'per_unit'; order: number }[] = [
+		{ slug: 'rafting', option: 'santai', title: 'Rafting Santai', price: 125_000, charge: 'per_person', order: 1 },
+		{ slug: 'rafting', option: 'extreme', title: 'Rafting Extreme', price: 350_000, charge: 'per_person', order: 2 },
+		{ slug: 'offroad', option: 'basic', title: 'Offroad Basic', price: 1_750_000, charge: 'per_unit', order: 1 },
+		{ slug: 'offroad', option: 'plus', title: 'Offroad Plus', price: 2_100_000, charge: 'per_unit', order: 2 }
+	];
+	for (const row of rows) {
+		await run(
+			tx,
+			`INSERT OR IGNORE INTO package_option (package_id, slug, title, price, charge, sort_order)
+			 SELECT id, ?, ?, ?, ?, ? FROM package WHERE slug = ?`,
+			[row.option, row.title, row.price, row.charge, row.order, row.slug]
+		);
+	}
+	await run(
+		tx,
+		`UPDATE package SET price_per_person = 250000, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+		 WHERE slug = 'offroad' AND price_per_person = 249000`
+	);
 }
 
 /** Sekali jalan: harga yang dikonfirmasi dan "40 peluru". Tidak diulang, jadi ubahan admin berikutnya tetap. */

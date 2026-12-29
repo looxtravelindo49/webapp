@@ -17,12 +17,14 @@ test.describe('[katalog] Katalog paket dan halaman detail', () => {
 		await expect(card(page, 'Rafting').getByRole('link', { name: 'Lihat Detail' })).toBeVisible();
 		await expect(card(page, 'Paintball').getByRole('link', { name: 'Lihat Detail' })).toBeVisible();
 		await expect(card(page, 'Fun Games').getByRole('link', { name: 'Lihat Detail' })).toBeVisible();
-		await expect(card(page, 'Offroad')).toContainText('Rp250.000');
-		await expect(card(page, 'Offroad')).toContainText('/pax*');
-		await expect(card(page, 'Offroad')).toContainText('Min. 1 peserta');
+		await expect(card(page, 'Offroad')).toContainText('Basic Rp1.750.000/mobil');
+		await expect(card(page, 'Offroad')).toContainText('Plus Rp2.100.000/mobil');
+		await expect(card(page, 'Offroad')).toContainText('Min. 7 peserta');
+		await expect(card(page, 'Rafting')).toContainText('Rafting Santai mulai Rp125.000/pax');
+		await expect(card(page, 'Rafting')).toContainText('Rafting Extreme Rp350.000/pax');
 		await expect(card(page, 'Rafting').locator('img')).toHaveAttribute('src', '/media/rafting.webp');
 		await expect(katalog.getByText('Lembang').first()).toBeVisible();
-		await expect(katalog.getByText('*Offroad dihitung per mobil (maks. 7 orang/mobil)')).toBeVisible();
+		await expect(katalog.getByText('*Harga per orang untuk 7 peserta dalam 1 mobil.')).toBeVisible();
 
 		await katalog.getByRole('button', { name: 'Corporate' }).click();
 		await expect(card(page, 'Team Building')).toBeVisible();
@@ -70,13 +72,10 @@ test.describe('[katalog] Katalog paket dan halaman detail', () => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await gotoReady(page, '/');
 		await card(page, 'Fun Games').getByRole('link', { name: 'Lihat Detail' }).click();
-		const gap = await page.evaluate(() => {
-			const header = document.querySelector('header')!.getBoundingClientRect();
-			const section = document.getElementById('paket')!.getBoundingClientRect();
-			return section.top - header.bottom;
-		});
-		expect(gap).toBeGreaterThanOrEqual(8);
-		expect(gap).toBeLessThan(24);
+		// Header beranda tidak lengket, jadi jarak diukur dari tepi atas viewport.
+		const top = await page.evaluate(() => document.getElementById('paket')!.getBoundingClientRect().top);
+		expect(top).toBeGreaterThanOrEqual(8);
+		expect(top).toBeLessThan(120);
 		await expect(page.locator('#paket').getByRole('tab', { name: 'Fun Games', exact: true })).toHaveAttribute('aria-selected', 'true');
 	});
 
@@ -114,10 +113,12 @@ test.describe('[katalog] Katalog paket dan halaman detail', () => {
 		await gotoReady(page, '/paket/offroad');
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Offroad');
 		// Paket bawaan memakai teks cerita: durasi dari Include, bukan kolom durasi database.
-		await expect(page.getByText('Durasi 1–3 jam')).toBeVisible();
+		await expect(page.getByText('Durasi 1–3 jam').first()).toBeVisible();
 		await expect(page.getByText('2-3 Jam')).toHaveCount(0);
-		await expect(page.getByText('Rp 250.000 / orang')).toBeVisible();
-		await expect(page.getByText('Min. 1 orang')).toBeVisible();
+		await expect(page.getByText('Rp 1.750.000').first()).toBeVisible();
+		await expect(page.getByText('Rp 2.100.000').first()).toBeVisible();
+		await expect(page.getByText('Min. 7 orang')).toBeVisible();
+		await expect(page.getByText('Gratis', { exact: true })).toBeVisible();
 		await expect(page).toHaveTitle(/Offroad \| Lembang Adventure/);
 		const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
 		expect(canonical).toMatch(/\/paket\/offroad$/);

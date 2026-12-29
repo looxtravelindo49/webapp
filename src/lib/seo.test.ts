@@ -118,6 +118,23 @@ describe('node JSON-LD', () => {
 		expect('offers' in service).toBe(false);
 	});
 
+	it('paket beropsi memakai AggregateOffer', () => {
+		const [service] = packageNodes(BASE, {
+			...pkg,
+			options: [
+				{ slug: 'basic', title: 'Offroad Basic', price: 1_750_000, charge: 'per_unit' },
+				{ slug: 'plus', title: 'Offroad Plus', price: 2_100_000, charge: 'per_unit' }
+			]
+		}) as [Record<string, unknown>];
+		expect(service.offers).toMatchObject({
+			'@type': 'AggregateOffer',
+			priceCurrency: 'IDR',
+			lowPrice: 1_750_000,
+			highPrice: 2_100_000,
+			offerCount: 2
+		});
+	});
+
 	it('BreadcrumbList berposisi 1..n dengan URL absolut', () => {
 		const b = breadcrumbNode(BASE, [{ name: 'A', path: '/' }, { name: 'B', path: '/artikel' }]) as { itemListElement: { position: number; item: string }[] };
 		expect(b.itemListElement.map((i) => i.position)).toEqual([1, 2]);

@@ -19,10 +19,12 @@ test.describe('[trip-calculator] Daftar paket di kalkulator', () => {
 		const c = calc(page);
 		await expect(c.packageBoxes).toHaveCount(5);
 		await expect(c.box('Offroad')).toBeVisible();
-		await expect(c.root).toContainText('Rp 250.000 / orang');
+		await expect(c.root).toContainText('Basic Rp 1.750.000/mobil');
+		await expect(c.root).toContainText('Rafting Santai Rp 125.000/orang');
 		await expect(c.root).toContainText('Rp 125.000 / orang');
 		await expect(c.root).toContainText('Rp 80.000 / orang');
-		await expect(c.root).toContainText('Minimal 10 peserta');
+		await expect(c.root).toContainText('Minimal 7 peserta');
+		await expect(c.root).toContainText('Minimal 5 peserta');
 		await expect(c.root).not.toContainText('Harga menyusul');
 	});
 
@@ -97,7 +99,7 @@ test.describe('[trip-calculator] Perhitungan estimasi', () => {
 		const c = calc(page);
 		await c.box('Offroad').check();
 		await c.pax.fill('40');
-		await expect(c.root).toContainText('6 mobil × Rp 1.750.000 (maks. 7 orang/mobil)');
+		await expect(c.root).toContainText('6 mobil × Rp 1.750.000');
 		await expect(c.summary).toContainText('Rp 10.500.000');
 		await expect(c.summary).toContainText('Rp 262.500 / peserta');
 	});
@@ -120,18 +122,33 @@ test.describe('[trip-calculator] Perhitungan estimasi', () => {
 		const c = calc(page);
 		await c.box('Rafting').check();
 		await c.pax.fill('4');
-		await expect(c.root).toContainText('10 × Rp 200.000');
-		await expect(c.root).toContainText('ditagihkan minimal 10 peserta');
-		await expect(c.summary).toContainText('Rp 2.000.000');
+		await expect(c.root).toContainText('5 × Rp 125.000');
+		await expect(c.root).toContainText('ditagihkan minimal 5 peserta');
+		await expect(c.summary).toContainText('Rp 625.000');
 	});
 
-	test('Offroad + Rafting × 4 (1 mobil + minimal 10 Rafting) = Rp 3.750.000', async ({ page }) => {
+	test('Offroad + Rafting × 4 (1 mobil + minimal 5 Rafting) = Rp 2.375.000', async ({ page }) => {
 		await gotoReady(page, '/');
 		const c = calc(page);
 		await c.box('Offroad').check();
 		await c.box('Rafting').check();
 		await c.pax.fill('4');
-		await expect(c.summary).toContainText('Rp 3.750.000');
+		await expect(c.summary).toContainText('Rp 2.375.000');
+	});
+
+	test('opsi Offroad Plus dan Rafting Extreme mengubah total', async ({ page }) => {
+		await gotoReady(page, '/');
+		const c = calc(page);
+		await c.box('Offroad').check();
+		await expect(c.option('Offroad', 'Plus')).toBeVisible();
+		await c.option('Offroad', 'Plus').check();
+		await c.pax.fill('20');
+		await expect(c.root).toContainText('Offroad Plus');
+		await expect(c.root).toContainText('3 mobil × Rp 2.100.000');
+		await expect(c.summary).toContainText('Rp 6.300.000');
+		await c.box('Rafting').check();
+		await c.option('Rafting', 'Rafting Extreme').check();
+		await expect(c.summary).toContainText('Rp 13.300.000');
 	});
 
 	test('Offroad + Fun Games × 40 = Rp 13.700.000', async ({ page }) => {

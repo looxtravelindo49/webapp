@@ -148,6 +148,7 @@ export type PackageMeta = {
 	image: string | null;
 	price_per_person: number | null;
 	updated_at: string;
+	options?: { slug: string; title: string; price: number; charge: 'per_person' | 'per_unit' }[];
 };
 
 /** `Service` + remah roti dua butir (Beranda › paket) untuk halaman detail paket. */
@@ -164,7 +165,25 @@ export function packageNodes(base: string, p: PackageMeta): Node[] {
 		areaServed: 'Lembang, Bandung, Jawa Barat',
 		dateModified: p.updated_at
 	};
-	if (p.price_per_person !== null) {
+	const optionOffers = (p.options ?? []).filter((row) => Number.isInteger(row.price) && row.price >= 0);
+	if (optionOffers.length > 0) {
+		const prices = optionOffers.map((row) => row.price);
+		service.offers = {
+			'@type': 'AggregateOffer',
+			priceCurrency: 'IDR',
+			lowPrice: Math.min(...prices),
+			highPrice: Math.max(...prices),
+			offerCount: optionOffers.length,
+			url,
+			offers: optionOffers.map((row) => ({
+				'@type': 'Offer',
+				name: row.title,
+				priceCurrency: 'IDR',
+				price: row.price,
+				url
+			}))
+		};
+	} else if (p.price_per_person !== null) {
 		service.offers = { '@type': 'Offer', priceCurrency: 'IDR', price: p.price_per_person, url };
 	}
 	return [

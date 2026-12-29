@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import PackageGallery from '#lib/components/PackageGallery.svelte';
 	import { formatRupiah } from '#lib/format.js';
+	import { resolvedOptions } from '#lib/package-options.js';
 	import { activityFromHash, KEGIATAN_EVENT } from '#lib/kegiatan.js';
 	import { packageStory } from '#lib/package-story.js';
 	import { lines, paragraphs } from '#lib/text.js';
@@ -290,6 +291,7 @@
 						{@const story = packageStory(p)}
 						{@const includeItems = story ? story.includes : lines(p.includes)}
 						{@const excludeItems = story?.excludes ?? []}
+						{@const options = resolvedOptions(p)}
 						<li
 							id={slideId(p.slug)}
 							class="grid w-full min-w-full shrink-0 snap-start grid-cols-1 gap-6 md:grid-cols-[1fr_1.1fr] md:gap-12"
@@ -327,7 +329,16 @@
 								{/if}
 
 								<div class="my-5 border-y border-line py-4">
-									{#if p.price_per_person === null}
+									{#if options.length > 0}
+										<div class="grid gap-1">
+											{#each options as option (option.slug)}
+												<p>
+													<strong class="text-lg">{option.title}</strong>
+													<span class="text-xs text-muted"> {formatRupiah(option.price)}{option.charge === 'per_unit' ? ' / mobil' : ' / orang'}</span>
+												</p>
+											{/each}
+										</div>
+									{:else if p.price_per_person === null}
 										<strong class="text-lg">Harga menyusul</strong>
 									{:else}
 										<strong class="text-lg">{formatRupiah(p.price_per_person)}</strong>
