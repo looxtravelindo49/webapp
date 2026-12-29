@@ -159,6 +159,27 @@
 	}
 }
 
+/* Safari 14 belum mendukung aspect-ratio. */
+@supports not (aspect-ratio: 1 / 1) {
+	.aspect-video,
+	.aspect-\[4\/3\],
+	.aspect-\[1\.27\],
+	.aspect-3\/2 {
+		height: auto;
+	}
+	div.aspect-\[4\/3\] {
+		height: 0;
+		padding-bottom: 75%;
+	}
+	div.aspect-\[4\/3\] > img {
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;

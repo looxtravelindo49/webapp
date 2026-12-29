@@ -11,7 +11,7 @@ npm run dev        # http://localhost:5173, database di ./data/app.db
 npm test           # tes Vitest (unit dan render server; cepat, tanpa peramban)
 npm run test:e2e   # tes e2e Playwright (lihat bagian "Tes e2e")
 npm run check      # svelte-check
-npm run build && npm start   # build produksi (adapter-node)
+npm run build && npm start   # build produksi (adapter-node). CSS ditarget Safari 13+ (`min-width`/`max-width`, bukan `(width>=…)`)
 ```
 
 Migrasi (`migrations/*.sql`) dan seed berjalan otomatis saat server start. Seed hanya mengisi paket jika tabel

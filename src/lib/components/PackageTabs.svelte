@@ -257,7 +257,7 @@
 			{#if packages.length > 1}
 				<button
 					type="button"
-					class="absolute top-1/2 left-1 z-10 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-white text-xl leading-none font-bold text-green-900 shadow-sm md:inline-flex"
+					class="pkg-tab-nav absolute top-1/2 left-1 z-10 hidden size-10 items-center justify-center rounded-full border border-line bg-white text-xl leading-none font-bold text-green-900 shadow-sm md:inline-flex"
 					aria-label="Paket sebelumnya"
 					onclick={() => go(safe - 1)}
 				>
@@ -265,7 +265,7 @@
 				</button>
 				<button
 					type="button"
-					class="absolute top-1/2 right-1 z-10 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-white text-xl leading-none font-bold text-green-900 shadow-sm md:inline-flex"
+					class="pkg-tab-nav absolute top-1/2 right-1 z-10 hidden size-10 items-center justify-center rounded-full border border-line bg-white text-xl leading-none font-bold text-green-900 shadow-sm md:inline-flex"
 					aria-label="Paket berikutnya"
 					onclick={() => go(safe + 1)}
 				>
@@ -401,3 +401,9 @@
 		</p>
 	{/if}
 </section>
+
+<style>
+	.pkg-tab-nav {
+		transform: translateY(-50%);
+	}
+</style>
