@@ -26,6 +26,10 @@
 	let slide = $state<HeroSlideId>('offroad');
 	let paused = $state(false);
 	let heroEl = $state<HTMLElement | null>(null);
+	let motionTick = $state(0);
+	let popped = $state(false);
+	let swipeX = 0;
+	let swipeY = 0;
 
 	const offroadOptions = $derived(heroSlideOptions('offroad', packages));
 	const raftingOptions = $derived(heroSlideOptions('rafting', packages));
@@ -50,7 +54,7 @@
 			stop();
 			if (document.hidden) return;
 			timer = window.setInterval(() => {
-				slide = slide === 'offroad' ? 'rafting' : 'offroad';
+				go(slide === 'offroad' ? 'rafting' : 'offroad');
 			}, HERO_INTERVAL_MS);
 		};
 		play();
@@ -73,6 +77,12 @@
 
 	$effect(() => {
 		if (typeof window === 'undefined') return;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		popped = true;
+	});
+
+	$effect(() => {
+		if (typeof window === 'undefined') return;
 		const warm = () => {
 			const img = new Image();
 			img.src = rafting.fill.src;
@@ -83,7 +93,26 @@
 	});
 
 	function go(next: HeroSlideId) {
+		if (slide === next) {
+			motionTick += 1;
+			return;
+		}
 		slide = next;
+		motionTick += 1;
+	}
+
+	function onSwipeStart(event: TouchEvent) {
+		swipeX = event.changedTouches[0]?.clientX ?? 0;
+		swipeY = event.changedTouches[0]?.clientY ?? 0;
+	}
+
+	function onSwipeEnd(event: TouchEvent) {
+		if (typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches) return;
+		const touch = event.changedTouches[0];
+		const dx = (touch?.clientX ?? swipeX) - swipeX;
+		const dy = (touch?.clientY ?? swipeY) - swipeY;
+		if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+		go(dx < 0 ? 'rafting' : 'offroad');
 	}
 </script>
 
@@ -94,12 +123,15 @@
 
 <section
 	class="hero"
+	class:go={popped}
 	data-slide={slide}
 	aria-roledescription="carousel"
 	aria-label="Highlight Offroad dan Rafting"
 	bind:this={heroEl}
 	onmouseenter={() => (paused = true)}
 	onmouseleave={() => (paused = false)}
+	ontouchstart={onSwipeStart}
+	ontouchend={onSwipeEnd}
 >
 	<div class="bg bg-off" aria-hidden="true"></div>
 	<div class="bg bg-raft" aria-hidden="true"></div>
@@ -129,6 +161,32 @@
 			/></svg
 		>
 	</div>
+	{#key motionTick}
+		<div class="drift drift-off" aria-hidden="true">
+			<div class="track">
+				<svg viewBox="0 0 1200 160" preserveAspectRatio="none"
+					><path d="M30 20 L46 70 L39 66 L54 112 L42 106 L60 150 L0 150 L18 106 L6 112 L21 66 L14 70 Z" fill="#1D4A3B"/><path d="M100 20 L116 70 L109 66 L124 112 L112 106 L130 150 L70 150 L88 106 L76 112 L91 66 L84 70 Z" fill="#1D4A3B"/><path d="M170 20 L186 70 L179 66 L194 112 L182 106 L200 150 L140 150 L158 106 L146 112 L161 66 L154 70 Z" fill="#1D4A3B"/><path d="M240 20 L256 70 L249 66 L264 112 L252 106 L270 150 L210 150 L228 106 L216 112 L231 66 L224 70 Z" fill="#1D4A3B"/><path d="M310 20 L326 70 L319 66 L334 112 L322 106 L340 150 L280 150 L298 106 L286 112 L301 66 L294 70 Z" fill="#1D4A3B"/><path d="M380 20 L396 70 L389 66 L404 112 L392 106 L410 150 L350 150 L368 106 L356 112 L371 66 L364 70 Z" fill="#1D4A3B"/><path d="M450 20 L466 70 L459 66 L474 112 L462 106 L480 150 L420 150 L438 106 L426 112 L441 66 L434 70 Z" fill="#1D4A3B"/><path d="M520 20 L536 70 L529 66 L544 112 L532 106 L550 150 L490 150 L508 106 L496 112 L511 66 L504 70 Z" fill="#1D4A3B"/><path d="M590 20 L606 70 L599 66 L614 112 L602 106 L620 150 L560 150 L578 106 L566 112 L581 66 L574 70 Z" fill="#1D4A3B"/><path d="M660 20 L676 70 L669 66 L684 112 L672 106 L690 150 L630 150 L648 106 L636 112 L651 66 L644 70 Z" fill="#1D4A3B"/><path d="M730 20 L746 70 L739 66 L754 112 L742 106 L760 150 L700 150 L718 106 L706 112 L721 66 L714 70 Z" fill="#1D4A3B"/><path d="M800 20 L816 70 L809 66 L824 112 L812 106 L830 150 L770 150 L788 106 L776 112 L791 66 L784 70 Z" fill="#1D4A3B"/><path d="M870 20 L886 70 L879 66 L894 112 L882 106 L900 150 L840 150 L858 106 L846 112 L861 66 L854 70 Z" fill="#1D4A3B"/><path d="M940 20 L956 70 L949 66 L964 112 L952 106 L970 150 L910 150 L928 106 L916 112 L931 66 L924 70 Z" fill="#1D4A3B"/><path d="M1010 20 L1026 70 L1019 66 L1034 112 L1022 106 L1040 150 L980 150 L998 106 L986 112 L1001 66 L994 70 Z" fill="#1D4A3B"/><path d="M1080 20 L1096 70 L1089 66 L1104 112 L1092 106 L1110 150 L1050 150 L1068 106 L1056 112 L1071 66 L1064 70 Z" fill="#1D4A3B"/><path d="M1150 20 L1166 70 L1159 66 L1174 112 L1162 106 L1180 150 L1120 150 L1138 106 L1126 112 L1141 66 L1134 70 Z" fill="#1D4A3B"/></svg
+				><svg viewBox="0 0 1200 160" preserveAspectRatio="none"
+					><path d="M30 20 L46 70 L39 66 L54 112 L42 106 L60 150 L0 150 L18 106 L6 112 L21 66 L14 70 Z" fill="#1D4A3B"/><path d="M100 20 L116 70 L109 66 L124 112 L112 106 L130 150 L70 150 L88 106 L76 112 L91 66 L84 70 Z" fill="#1D4A3B"/><path d="M170 20 L186 70 L179 66 L194 112 L182 106 L200 150 L140 150 L158 106 L146 112 L161 66 L154 70 Z" fill="#1D4A3B"/><path d="M240 20 L256 70 L249 66 L264 112 L252 106 L270 150 L210 150 L228 106 L216 112 L231 66 L224 70 Z" fill="#1D4A3B"/><path d="M310 20 L326 70 L319 66 L334 112 L322 106 L340 150 L280 150 L298 106 L286 112 L301 66 L294 70 Z" fill="#1D4A3B"/><path d="M380 20 L396 70 L389 66 L404 112 L392 106 L410 150 L350 150 L368 106 L356 112 L371 66 L364 70 Z" fill="#1D4A3B"/><path d="M450 20 L466 70 L459 66 L474 112 L462 106 L480 150 L420 150 L438 106 L426 112 L441 66 L434 70 Z" fill="#1D4A3B"/><path d="M520 20 L536 70 L529 66 L544 112 L532 106 L550 150 L490 150 L508 106 L496 112 L511 66 L504 70 Z" fill="#1D4A3B"/><path d="M590 20 L606 70 L599 66 L614 112 L602 106 L620 150 L560 150 L578 106 L566 112 L581 66 L574 70 Z" fill="#1D4A3B"/><path d="M660 20 L676 70 L669 66 L684 112 L672 106 L690 150 L630 150 L648 106 L636 112 L651 66 L644 70 Z" fill="#1D4A3B"/><path d="M730 20 L746 70 L739 66 L754 112 L742 106 L760 150 L700 150 L718 106 L706 112 L721 66 L714 70 Z" fill="#1D4A3B"/><path d="M800 20 L816 70 L809 66 L824 112 L812 106 L830 150 L770 150 L788 106 L776 112 L791 66 L784 70 Z" fill="#1D4A3B"/><path d="M870 20 L886 70 L879 66 L894 112 L882 106 L900 150 L840 150 L858 106 L846 112 L861 66 L854 70 Z" fill="#1D4A3B"/><path d="M940 20 L956 70 L949 66 L964 112 L952 106 L970 150 L910 150 L928 106 L916 112 L931 66 L924 70 Z" fill="#1D4A3B"/><path d="M1010 20 L1026 70 L1019 66 L1034 112 L1022 106 L1040 150 L980 150 L998 106 L986 112 L1001 66 L994 70 Z" fill="#1D4A3B"/><path d="M1080 20 L1096 70 L1089 66 L1104 112 L1092 106 L1110 150 L1050 150 L1068 106 L1056 112 L1071 66 L1064 70 Z" fill="#1D4A3B"/><path d="M1150 20 L1166 70 L1159 66 L1174 112 L1162 106 L1180 150 L1120 150 L1138 106 L1126 112 L1141 66 L1134 70 Z" fill="#1D4A3B"/></svg
+				>
+			</div>
+		</div>
+		<div class="drift drift-raft" aria-hidden="true">
+			<div class="track">
+				<svg viewBox="0 0 1200 120" preserveAspectRatio="none"
+					><path
+						d="M0 60 Q50 30 100 60 Q150 90 200 60 Q250 30 300 60 Q350 90 400 60 Q450 30 500 60 Q550 90 600 60 Q650 30 700 60 Q750 90 800 60 Q850 30 900 60 Q950 90 1000 60 Q1050 30 1100 60 Q1150 90 1200 60 L1200 120 L0 120Z"
+						fill="#1E7C8C"
+					/></svg
+				><svg viewBox="0 0 1200 120" preserveAspectRatio="none"
+					><path
+						d="M0 60 Q50 30 100 60 Q150 90 200 60 Q250 30 300 60 Q350 90 400 60 Q450 30 500 60 Q550 90 600 60 Q650 30 700 60 Q750 90 800 60 Q850 30 900 60 Q950 90 1000 60 Q1050 30 1100 60 Q1150 90 1200 60 L1200 120 L0 120Z"
+						fill="#1E7C8C"
+					/></svg
+				>
+			</div>
+		</div>
+	{/key}
 
 	<div class="hero-wrap">
 		<div class="copy">
@@ -229,24 +287,48 @@
 					>
 				</button>
 			</div>
+			<div class="dots dots-mobile" role="tablist" aria-label="Slide">
+				<button
+					type="button"
+					role="tab"
+					aria-selected={slide === 'offroad'}
+					aria-label="Slide Offroad"
+					onclick={() => go('offroad')}
+				></button>
+				<button
+					type="button"
+					role="tab"
+					aria-selected={slide === 'rafting'}
+					aria-label="Slide Rafting"
+					onclick={() => go('rafting')}
+				></button>
+			</div>
 		</div>
 
 		<div class="visual">
 			<p class="word" aria-hidden="true">
-				<span class="word-shift" data-par="-0.12">
+				<span class="word-shift">
 					<span class="w-off">{hero.word}</span><span class="w-raft">{hero.word}</span>
 				</span>
 			</p>
-			<div class="veh veh-off" role="img" aria-label={offroad.vehicleAlt}>
-				<div class="par" data-par="0.22">
-					<div class="bob">{@html jeepSvg}</div>
+			{#key motionTick}
+				<div class="veh veh-off" role="img" aria-label={offroad.vehicleAlt}>
+					<div class="par" data-par="0.22">
+						<div class="drive">
+							<div class="fx fx-dust" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+							<div class="bob">{@html jeepSvg}</div>
+						</div>
+					</div>
 				</div>
-			</div>
-			<div class="veh veh-raft" role="img" aria-label={rafting.vehicleAlt}>
-				<div class="par" data-par="0.22">
-					<div class="bob">{@html raftSvg}</div>
+				<div class="veh veh-raft" role="img" aria-label={rafting.vehicleAlt}>
+					<div class="par" data-par="0.22">
+						<div class="drive">
+							<div class="fx fx-wake" aria-hidden="true"><i></i><i></i><i></i></div>
+							<div class="bob">{@html raftSvg}</div>
+						</div>
+					</div>
 				</div>
-			</div>
+			{/key}
 			<div class="dots" role="tablist" aria-label="Slide">
 				<button
 					type="button"
@@ -279,6 +361,10 @@
 		isolation: isolate;
 		color: var(--green);
 		padding-top: 80px;
+		min-height: 100vh;
+		min-height: 100svh;
+		display: flex;
+		flex-direction: column;
 	}
 	.bg {
 		position: absolute;
@@ -329,19 +415,61 @@
 	.hero[data-slide='rafting'] .scene-off {
 		opacity: 0;
 	}
+	.drift {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 170px;
+		overflow: hidden;
+		z-index: -1;
+		pointer-events: none;
+		transition: opacity 1s ease;
+	}
+	.drift .track {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		height: 100%;
+		width: 200%;
+		display: flex;
+		will-change: transform;
+	}
+	.drift .track svg {
+		flex: 0 0 50%;
+		height: 100%;
+		width: 50%;
+	}
+	.drift-off .track {
+		opacity: 0.16;
+	}
+	.drift-raft {
+		opacity: 0;
+	}
+	.drift-raft .track {
+		opacity: 0.22;
+	}
+	.hero[data-slide='rafting'] .drift-raft {
+		opacity: 1;
+	}
+	.hero[data-slide='rafting'] .drift-off {
+		opacity: 0;
+	}
 
 	.hero-wrap {
 		position: relative;
 		display: grid;
 		grid-template-columns: minmax(0, 470px) minmax(0, 1fr);
 		gap: 24px;
-		padding: 28px 40px 44px;
-		min-height: 600px;
+		padding: 12px 40px 28px;
+		min-height: 0;
+		flex: 1;
+		align-items: center;
 	}
 	.copy {
 		position: relative;
 		z-index: 5;
-		padding-top: 26px;
+		padding-top: 0;
 	}
 	.slide-copy {
 		display: none;
@@ -520,7 +648,8 @@
 
 	.visual {
 		position: relative;
-		min-height: 600px;
+		align-self: stretch;
+		min-height: 0;
 	}
 	.word {
 		position: absolute;
@@ -599,6 +728,70 @@
 	.par {
 		will-change: transform;
 	}
+	.drive {
+		position: relative;
+		will-change: transform;
+	}
+	.fx {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+	}
+	.fx i {
+		position: absolute;
+		display: block;
+		opacity: 0;
+	}
+	.fx-dust i {
+		left: 2%;
+		bottom: 9%;
+		width: 46px;
+		height: 26px;
+		border-radius: 50%;
+		background: radial-gradient(closest-side, rgba(150, 128, 86, 0.55), rgba(150, 128, 86, 0));
+	}
+	.fx-dust i:nth-child(2) {
+		left: -2%;
+		bottom: 14%;
+		width: 60px;
+		height: 32px;
+	}
+	.fx-dust i:nth-child(3) {
+		left: 6%;
+		bottom: 4%;
+		width: 70px;
+		height: 18px;
+		border-radius: 9px;
+		background: linear-gradient(90deg, rgba(17, 58, 51, 0), rgba(17, 58, 51, 0.28));
+	}
+	.fx-dust i:nth-child(4) {
+		left: -4%;
+		bottom: 20%;
+		width: 54px;
+		height: 6px;
+		border-radius: 3px;
+		background: linear-gradient(90deg, rgba(17, 58, 51, 0), rgba(17, 58, 51, 0.3));
+	}
+	.fx-wake i {
+		bottom: 6%;
+		height: 8px;
+		border-radius: 4px;
+		background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0));
+	}
+	.fx-wake i:nth-child(1) {
+		left: -8%;
+		width: 120px;
+	}
+	.fx-wake i:nth-child(2) {
+		right: -8%;
+		width: 120px;
+	}
+	.fx-wake i:nth-child(3) {
+		left: 20%;
+		bottom: -1%;
+		width: 60%;
+		height: 10px;
+	}
 	.bob {
 		animation: bob 3.6s ease-in-out infinite;
 	}
@@ -617,6 +810,9 @@
 		display: flex;
 		gap: 8px;
 		z-index: 6;
+	}
+	.dots-mobile {
+		display: none;
 	}
 	.dots button {
 		width: 34px;
@@ -668,6 +864,169 @@
 			transform: rotate(360deg);
 		}
 	}
+	@keyframes driftL {
+		to {
+			transform: translateX(-50%);
+		}
+	}
+	@keyframes driftR {
+		from {
+			transform: translateX(-50%);
+		}
+		to {
+			transform: translateX(0);
+		}
+	}
+	@keyframes cruise {
+		0%,
+		100% {
+			transform: translateX(-10%);
+		}
+		50% {
+			transform: translateX(10%);
+		}
+	}
+	@keyframes driftb {
+		0%,
+		100% {
+			transform: translateX(6%) rotate(1deg);
+		}
+		50% {
+			transform: translateX(-6%) rotate(-1deg);
+		}
+	}
+	@keyframes shake {
+		0%,
+		100% {
+			transform: translateY(0) rotate(0);
+		}
+		50% {
+			transform: translateY(-3px) rotate(0.5deg);
+		}
+	}
+	@keyframes dustloop {
+		0% {
+			opacity: 0;
+			transform: translate(10px, 4px) scale(0.5);
+		}
+		30% {
+			opacity: 0.7;
+		}
+		100% {
+			opacity: 0;
+			transform: translate(-60px, -22px) scale(1.4);
+		}
+	}
+	@keyframes foam {
+		0%,
+		100% {
+			opacity: 0.35;
+			transform: scaleX(0.9);
+		}
+		50% {
+			opacity: 0.85;
+			transform: scaleX(1.05);
+		}
+	}
+	@keyframes waves {
+		from {
+			transform: translateX(-2%);
+		}
+		to {
+			transform: translateX(2%);
+		}
+	}
+	@keyframes fillWalk {
+		from {
+			transform: translateX(3%);
+		}
+		to {
+			transform: translateX(-3%);
+		}
+	}
+	@keyframes pop {
+		0% {
+			opacity: 0;
+			transform: scale(0.85);
+		}
+		100% {
+			opacity: 1;
+			transform: scale(1);
+		}
+	}
+	@keyframes popUp {
+		0% {
+			opacity: 0;
+			transform: translateY(14px) scale(0.96);
+		}
+		100% {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	@media (min-width: 768px) {
+		.drift-off .track {
+			animation: driftL 18s linear infinite;
+		}
+		.drift-raft .track {
+			animation: driftR 14s linear infinite;
+		}
+		.hero[data-slide='offroad'] .word-shift {
+			animation: fillWalk 18s ease-in-out infinite alternate;
+		}
+		.hero[data-slide='rafting'] .word-shift {
+			animation: fillWalk 14s ease-in-out infinite alternate-reverse;
+		}
+		.hero[data-slide='offroad'] .veh-off .drive {
+			animation: cruise 9s ease-in-out infinite;
+		}
+		.veh-off :global(.wheel) {
+			animation: spin 1.6s linear infinite;
+		}
+		.veh-off .bob {
+			animation: shake 0.55s ease-in-out infinite;
+		}
+		.hero[data-slide='rafting'] .veh-raft .drive {
+			animation: driftb 8s ease-in-out infinite;
+		}
+		.veh-raft .bob {
+			animation: rock 3.2s ease-in-out infinite;
+		}
+		.hero[data-slide='rafting'] .scene-raft svg {
+			animation: waves 3.5s ease-in-out infinite alternate;
+		}
+		.fx-wake i:nth-child(3) {
+			opacity: 0.7;
+			animation: foam 2.4s ease-in-out infinite;
+		}
+		.fx-dust i:nth-child(1),
+		.fx-dust i:nth-child(2) {
+			animation: dustloop 1.8s ease-out infinite;
+		}
+		.fx-dust i:nth-child(2) {
+			animation-delay: 0.9s;
+		}
+	}
+
+	@media (min-width: 768px) and (max-height: 820px) {
+		.hero-wrap {
+			padding-top: 4px;
+			padding-bottom: 12px;
+		}
+		.lead {
+			margin-bottom: 16px;
+		}
+		.prices {
+			margin-bottom: 18px;
+		}
+		.cards {
+			margin-top: 20px;
+		}
+		.card .thumb {
+			height: 88px;
+		}
+	}
 
 	@media (max-width: 1100px) {
 		.hero-wrap {
@@ -682,9 +1041,10 @@
 		}
 	}
 
-	@media (max-width: 760px) {
+	@media (max-width: 767px) {
 		.hero {
 			padding-top: 72px;
+			touch-action: pan-y;
 		}
 		.hero-wrap {
 			display: flex;
@@ -692,6 +1052,8 @@
 			gap: 0;
 			padding: 8px 16px 16px;
 			min-height: 0;
+			flex: 1;
+			align-items: stretch;
 		}
 		.copy {
 			padding-top: 6px;
@@ -717,44 +1079,95 @@
 		}
 		.visual {
 			order: 3;
+			flex: 1 1 auto;
 			min-height: 0;
-			height: 268px;
-			margin: 4px -16px 0;
-		}
-		.hero[data-slide='rafting'] .visual {
-			height: 248px;
+			height: auto;
+			margin: 2px -16px 8px;
+			display: grid;
+			place-items: center;
+			align-content: center;
 		}
 		.word {
-			top: 4%;
-			transform: translate(-50%, 0);
+			position: relative;
+			left: auto;
+			top: auto;
+			transform: translateY(-18%);
 			font-size: 32.5vw;
 			letter-spacing: -0.055em;
+			grid-area: 1 / 1;
+			z-index: 1;
+		}
+		.veh,
+		.veh-off,
+		.veh-raft {
+			position: relative;
+			left: auto;
+			top: auto;
+			bottom: auto;
+			grid-area: 1 / 1;
+			transform: translateY(22%);
+			z-index: 2;
 		}
 		.veh-off {
-			top: auto;
-			bottom: 6px;
-			width: 80%;
-			transform: translate(-50%, 0);
+			width: min(78%, 320px);
 		}
 		.veh-raft {
-			bottom: 34px;
-			width: 86%;
+			width: min(86%, 340px);
+			transform: translateY(28%);
 		}
 		.dots {
 			display: none;
 		}
-		.scene {
+		.dots-mobile {
+			display: flex;
+			order: 7;
+			position: static;
+			justify-content: center;
+			align-items: center;
+			gap: 2px;
+			margin-top: 14px;
+			padding-bottom: 2px;
+		}
+		.dots-mobile button {
+			width: 28px;
+			height: 28px;
+			border-radius: 50%;
+			background: transparent;
+			position: relative;
+		}
+		.dots-mobile button::after {
+			content: '';
+			position: absolute;
+			left: 50%;
+			top: 50%;
+			width: 6px;
+			height: 6px;
+			border-radius: 50%;
+			background: rgba(17, 58, 51, 0.28);
+			transform: translate(-50%, -50%);
+		}
+		.dots-mobile button[aria-selected='true'] {
+			width: 28px;
+			background: transparent;
+		}
+		.dots-mobile button[aria-selected='true']::after {
+			width: 9px;
+			height: 9px;
+			background: var(--green);
+		}
+		.scene,
+		.drift {
 			height: 90px;
 		}
 		.lead {
 			order: 4;
-			margin: 10px 0 14px;
+			margin: 0 0 12px;
 			font-size: 14px;
 			max-width: none;
 		}
 		.prices {
 			order: 5;
-			margin: 0 0 16px;
+			margin: 0 0 14px;
 			gap: 8px;
 		}
 		.prices li {
@@ -776,17 +1189,62 @@
 			white-space: nowrap;
 		}
 		.cards {
-			order: 7;
-			margin-top: 12px;
-			gap: 10px;
+			display: none;
 		}
-		.card {
-			flex: 1 1 0;
-			width: auto;
-			border-radius: 18px;
+		.drive,
+		.fx,
+		.drift .track,
+		.veh :global(.wheel),
+		.veh-off .bob,
+		.veh-raft .bob,
+		.word-shift,
+		.scene-raft svg {
+			animation: none !important;
 		}
-		.card .thumb {
-			height: 72px;
+		.hero.go .visual .word-shift,
+		.hero.go .visual .veh .bob {
+			animation: pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+		}
+		.hero.go .visual .veh .bob {
+			animation-delay: 0.12s !important;
+		}
+		.hero.go .slide-copy.on > * {
+			animation: popUp 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+		}
+	}
+
+	@media (max-width: 767px) and (max-height: 780px) {
+		h1,
+		.title {
+			font-size: 28px;
+		}
+		.word {
+			font-size: 30vw;
+			transform: translateY(-14%);
+		}
+		.veh-off {
+			width: min(70%, 280px);
+			transform: translateY(18%);
+		}
+		.veh-raft {
+			width: min(72%, 280px);
+			transform: translateY(16%);
+		}
+		.lead {
+			margin-bottom: 8px;
+			font-size: 13px;
+		}
+		.prices {
+			margin-bottom: 10px;
+		}
+		.btn {
+			height: 46px;
+		}
+		.dots-mobile {
+			margin-top: 8px;
+		}
+		.hero-wrap {
+			padding-bottom: 10px;
 		}
 	}
 
@@ -800,9 +1258,22 @@
 		.dots button,
 		.bg,
 		.scene,
-		.veh :global(.wheel) {
+		.veh :global(.wheel),
+		.drive,
+		.drift .track,
+		.word-shift,
+		.fx i,
+		.scene-raft svg,
+		.dots-mobile button {
 			animation: none !important;
 			transition: none !important;
+		}
+		.hero.go .visual .word-shift,
+		.hero.go .visual .veh .bob,
+		.hero.go .slide-copy.on > * {
+			animation: none !important;
+			opacity: 1;
+			transform: none;
 		}
 	}
 </style>
