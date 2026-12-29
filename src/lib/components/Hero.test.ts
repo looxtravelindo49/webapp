@@ -2,8 +2,6 @@ import { readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import {
-	HERO_DESKTOP_MEDIA,
-	HERO_MOBILE_MEDIA,
 	formatHeroRupiah,
 	hero,
 	heroAssetPaths,
@@ -60,7 +58,7 @@ const packages: Package[] = [
 const view = (props: { packages?: Package[] } = { packages }) => render(Hero, { props });
 
 describe('Hero', () => {
-	it('satu H1, dua slide, harga opsi, dan CTA sesuai mockup', () => {
+	it('satu H1, dua slide, harga opsi, ilustrasi, dan CTA sesuai mockup', () => {
 		const { body, head } = view();
 		expect(body.match(/<h1\b/g)).toHaveLength(1);
 		expect(body).toContain('Offroad seru bareng tim di');
@@ -87,14 +85,17 @@ describe('Hero', () => {
 		expect(body).toContain('role="tablist"');
 		expect(body).toContain('aria-roledescription="carousel"');
 		expect(body).toContain('aria-selected="true"');
+		expect(body).toContain('/images/hero/jeep.svg');
+		expect(body).toContain('/images/hero/raft.svg');
+		expect(body).toContain('class="wheel"');
 		expect(body).not.toContain('Estimasi Budget');
 		expect(body).not.toContain('Temukan ide trip');
 		expect(body).not.toContain('Bawa timmu');
+		expect(body).not.toContain('.webp');
+		expect(body).not.toContain('class="rv"');
 		expect(head).toContain('rel="preload"');
-		expect(head).toContain(`media="${HERO_DESKTOP_MEDIA}"`);
-		expect(head).toContain(`media="${HERO_MOBILE_MEDIA}"`);
-		expect(head).toContain(hero.slides.offroad.fillDesktop.src);
-		expect(head).toContain(hero.slides.offroad.popDesktop.src);
+		expect(head).toContain(hero.slides.offroad.fill.src);
+		expect(head).toContain(hero.slides.offroad.vehicle.src);
 	});
 
 	it('harga mengikuti package_option bila tersedia', () => {
@@ -115,29 +116,17 @@ describe('Hero', () => {
 		expect(body).not.toContain('Rp1.750.000');
 	});
 
-	it('aset webp hero ada, berdimensi, dan di bawah batas ukuran', () => {
-		const limits: Record<string, number> = {
-			'/images/hero/fill-offroad-desktop.webp': 120_000,
-			'/images/hero/cut-offroad-desktop.webp': 120_000,
-			'/images/hero/fill-rafting-desktop.webp': 120_000,
-			'/images/hero/photo-rafting-desktop.webp': 120_000,
-			'/images/hero/fill-offroad-mobile.webp': 60_000,
-			'/images/hero/cut-offroad-mobile.webp': 60_000,
-			'/images/hero/fill-rafting-mobile.webp': 60_000,
-			'/images/hero/photo-rafting-mobile.webp': 60_000,
-			'/images/hero/card-offroad.webp': 60_000,
-			'/images/hero/card-rafting.webp': 60_000
-		};
+	it('aset svg hero ada, berdimensi, dan ringan', () => {
 		for (const path of heroAssetPaths) {
 			const file = new URL(`../../../static${path}`, import.meta.url);
-			const bytes = readFileSync(file);
-			expect(bytes.subarray(0, 4).toString('ascii')).toBe('RIFF');
-			expect(bytes.subarray(8, 12).toString('ascii')).toBe('WEBP');
-			expect(statSync(file).size).toBeLessThanOrEqual(limits[path]);
+			const text = readFileSync(file, 'utf8');
+			expect(text).toContain('<svg');
+			expect(statSync(file).size).toBeLessThanOrEqual(20_000);
 		}
-		expect(hero.slides.offroad.popDesktop).toMatchObject({ width: 900, height: 586 });
-		expect(hero.slides.rafting.popDesktop).toMatchObject({ width: 1100, height: 465 });
-		expect(hero.slides.offroad.cardImage).toMatchObject({ width: 220, height: 220 });
+		expect(hero.slides.offroad.vehicle).toMatchObject({ width: 640, height: 400 });
+		expect(hero.slides.rafting.vehicle).toMatchObject({ width: 720, height: 440 });
+		expect(hero.slides.offroad.fill.src).toBe('/images/hero/fill-forest.svg');
+		expect(hero.slides.rafting.fill.src).toBe('/images/hero/fill-river.svg');
 	});
 
 	it('kartu memakai harga mulai dari opsi pertama', () => {

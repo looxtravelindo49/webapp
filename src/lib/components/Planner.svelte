@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { planner } from '#lib/content/planner.js';
+	import { reveal } from '#lib/scroll-motion.js';
 	import Button from './Button.svelte';
 
 </script>
 
-<section id="rencanakan" class="wrap py-11 sm:py-16">
+<section id="rencanakan" class="wrap py-11 sm:py-16" use:reveal>
 	<div
 		class="on-dark grid items-center gap-6.5 rounded-xl bg-green-900 p-6 text-white sm:p-8 md:grid-cols-[1.1fr_1fr] md:gap-16 md:px-11.5 md:py-10.5"
 	>

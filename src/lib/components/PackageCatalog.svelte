@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { catalogAlt, catalogImage, catalogLocation, catalogMatches, catalogOptionLabel, catalogOptions, catalogPrice, catalogProfile, CATALOG_FILTERS, unitPriceNote, type CatalogFilterId } from '#lib/catalog.js';
 	import { openKegiatan } from '#lib/kegiatan.js';
+	import { reveal } from '#lib/scroll-motion.js';
 	import type { Package } from '#lib/types.js';
 
 	function openDetail(event: MouseEvent, slug: string) {
@@ -16,7 +17,7 @@
 	const notes = $derived(packages.map(unitPriceNote).filter((note): note is string => !!note));
 </script>
 
-<section id="katalog" class="bg-cream" aria-labelledby="katalog-judul">
+<section id="katalog" class="bg-cream" aria-labelledby="katalog-judul" use:reveal>
 	<div class="mx-auto w-full max-w-[1280px] px-3.5 py-8 sm:px-8 sm:py-14">
 		<p class="text-[13px] font-bold tracking-[0.18em] text-green-800">HANDPICKED EXPERIENCES</p>
 		<div class="mt-2 mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">

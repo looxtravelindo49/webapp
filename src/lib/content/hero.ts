@@ -5,10 +5,8 @@ export const HERO_SLIDE_IDS = ['offroad', 'rafting'] as const;
 export type HeroSlideId = (typeof HERO_SLIDE_IDS)[number];
 
 export const HERO_INTERVAL_MS = 5000;
-export const HERO_MOBILE_MEDIA = '(max-width: 760px)';
-export const HERO_DESKTOP_MEDIA = '(min-width: 761px)';
 
-export type HeroImage = {
+export type HeroArt = {
 	src: string;
 	width: number;
 	height: number;
@@ -24,13 +22,11 @@ export type HeroSlide = {
 	ctaLabel: string;
 	ctaHref: string;
 	cardTitle: string;
-	cardImage: HeroImage;
+	cardArt: HeroArt;
 	cardAlt: string;
-	fillDesktop: HeroImage;
-	fillMobile: HeroImage;
-	popDesktop: HeroImage;
-	popMobile: HeroImage;
-	popAlt: string;
+	fill: HeroArt;
+	vehicle: HeroArt;
+	vehicleAlt: string;
 };
 
 export const hero = {
@@ -47,13 +43,11 @@ export const hero = {
 			ctaLabel: 'Lihat paket Offroad',
 			ctaHref: '/paket/offroad',
 			cardTitle: 'Offroad',
-			cardImage: { src: '/images/hero/card-offroad.webp', width: 220, height: 220 },
-			cardAlt: 'Land Rover offroad di jalur hutan Cikole Lembang',
-			fillDesktop: { src: '/images/hero/fill-offroad-desktop.webp', width: 1200, height: 675 },
-			fillMobile: { src: '/images/hero/fill-offroad-mobile.webp', width: 760, height: 428 },
-			popDesktop: { src: '/images/hero/cut-offroad-desktop.webp', width: 900, height: 586 },
-			popMobile: { src: '/images/hero/cut-offroad-mobile.webp', width: 560, height: 365 },
-			popAlt: 'Land Rover offroad Loox Travel di Cikole'
+			cardArt: { src: '/images/hero/jeep.svg', width: 640, height: 400 },
+			cardAlt: 'Ilustrasi Land Rover offroad',
+			fill: { src: '/images/hero/fill-forest.svg', width: 1000, height: 420 },
+			vehicle: { src: '/images/hero/jeep.svg', width: 640, height: 400 },
+			vehicleAlt: 'Ilustrasi Land Rover offroad'
 		},
 		rafting: {
 			id: 'rafting',
@@ -65,28 +59,20 @@ export const hero = {
 			ctaLabel: 'Lihat paket Rafting',
 			ctaHref: '/paket/rafting',
 			cardTitle: 'Rafting',
-			cardImage: { src: '/images/hero/card-rafting.webp', width: 220, height: 220 },
-			cardAlt: 'Peserta rafting di perahu karet',
-			fillDesktop: { src: '/images/hero/fill-rafting-desktop.webp', width: 1131, height: 478 },
-			fillMobile: { src: '/images/hero/fill-rafting-mobile.webp', width: 800, height: 338 },
-			popDesktop: { src: '/images/hero/photo-rafting-desktop.webp', width: 1100, height: 465 },
-			popMobile: { src: '/images/hero/photo-rafting-mobile.webp', width: 700, height: 296 },
-			popAlt: 'Peserta rafting Loox Travel di perahu karet'
+			cardArt: { src: '/images/hero/raft.svg', width: 720, height: 440 },
+			cardAlt: 'Ilustrasi perahu rafting bersama peserta',
+			fill: { src: '/images/hero/fill-river.svg', width: 1000, height: 420 },
+			vehicle: { src: '/images/hero/raft.svg', width: 720, height: 440 },
+			vehicleAlt: 'Ilustrasi perahu rafting bersama peserta'
 		}
 	} satisfies Record<HeroSlideId, HeroSlide>
 } as const;
 
 export const heroAssetPaths = [
-	hero.slides.offroad.fillDesktop.src,
-	hero.slides.offroad.fillMobile.src,
-	hero.slides.offroad.popDesktop.src,
-	hero.slides.offroad.popMobile.src,
-	hero.slides.offroad.cardImage.src,
-	hero.slides.rafting.fillDesktop.src,
-	hero.slides.rafting.fillMobile.src,
-	hero.slides.rafting.popDesktop.src,
-	hero.slides.rafting.popMobile.src,
-	hero.slides.rafting.cardImage.src
+	hero.slides.offroad.fill.src,
+	hero.slides.offroad.vehicle.src,
+	hero.slides.rafting.fill.src,
+	hero.slides.rafting.vehicle.src
 ] as const;
 
 /** Rp1.750.000 — tanpa spasi, sesuai mockup hero. */
