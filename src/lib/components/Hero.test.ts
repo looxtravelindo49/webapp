@@ -90,6 +90,8 @@ describe('Hero', () => {
 		expect(body).toContain('class="wheel"');
 		expect(body).toContain('drift-off');
 		expect(body).toContain('dots-mobile');
+		expect(body).toContain('hero-loox-clip');
+		expect(body).toContain('word-svg');
 		expect(body).toContain('aria-label="Slide Offroad"');
 		expect(body).toContain('aria-label="Slide Rafting"');
 		expect(body).toContain('class="cards ');

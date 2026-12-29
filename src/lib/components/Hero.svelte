@@ -27,7 +27,6 @@
 	let paused = $state(false);
 	let heroEl = $state<HTMLElement | null>(null);
 	let motionTick = $state(0);
-	let popped = $state(false);
 	let swipeX = 0;
 	let swipeY = 0;
 
@@ -77,12 +76,6 @@
 
 	$effect(() => {
 		if (typeof window === 'undefined') return;
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		popped = true;
-	});
-
-	$effect(() => {
-		if (typeof window === 'undefined') return;
 		const warm = () => {
 			const img = new Image();
 			img.src = rafting.fill.src;
@@ -123,7 +116,6 @@
 
 <section
 	class="hero"
-	class:go={popped}
 	data-slide={slide}
 	aria-roledescription="carousel"
 	aria-label="Highlight Offroad dan Rafting"
@@ -306,12 +298,48 @@
 		</div>
 
 		<div class="visual">
-			<p class="word" aria-hidden="true">
-				<span class="word-shift">
-					<span class="w-off">{hero.word}</span><span class="w-raft">{hero.word}</span>
-				</span>
-			</p>
 			{#key motionTick}
+			<div class="word" aria-hidden="true">
+				<div class="word-shift">
+					<svg class="word-svg" viewBox="0 0 1200 340" preserveAspectRatio="xMidYMid meet">
+						<defs>
+							<clipPath id="hero-loox-clip" clipPathUnits="userSpaceOnUse">
+								<text
+									x="600"
+									y="268"
+									text-anchor="middle"
+									font-family="Montserrat Variable, Montserrat, Arial, sans-serif"
+									font-size="300"
+									font-weight="900"
+									letter-spacing="-18">{hero.word}</text
+								>
+							</clipPath>
+						</defs>
+						<g clip-path="url(#hero-loox-clip)">
+							<g class="fill-pan fill-off">
+								<image
+									href={offroad.fill.src}
+									x="-160"
+									y="-50"
+									width="1520"
+									height="440"
+									preserveAspectRatio="xMidYMid slice"
+								/>
+							</g>
+							<g class="fill-pan fill-raft">
+								<image
+									href={rafting.fill.src}
+									x="-160"
+									y="-50"
+									width="1520"
+									height="440"
+									preserveAspectRatio="xMidYMid slice"
+								/>
+							</g>
+						</g>
+					</svg>
+				</div>
+			</div>
 				<div class="veh veh-off" role="img" aria-label={offroad.vehicleAlt}>
 					<div class="par" data-par="0.22">
 						<div class="drive">
@@ -657,42 +685,38 @@
 		top: 44%;
 		transform: translate(-50%, -50%);
 		margin: 0;
-		font-weight: 900;
-		font-size: clamp(200px, 21.5vw, 300px);
-		line-height: 0.8;
-		letter-spacing: -0.06em;
-		white-space: nowrap;
+		width: clamp(560px, 60.2vw, 840px);
 		user-select: none;
+		pointer-events: none;
 	}
 	.word-shift {
 		display: block;
 		will-change: transform;
+		-webkit-backface-visibility: hidden;
+		backface-visibility: hidden;
 	}
-	.word span span,
-	.word .w-off,
-	.word .w-raft {
+	.word-svg {
 		display: block;
-		color: transparent;
-		background-repeat: no-repeat;
-		background-size: cover;
-		background-position: 50% 50%;
-		-webkit-background-clip: text;
-		background-clip: text;
+		width: 100%;
+		height: auto;
+		overflow: visible;
+	}
+	.fill-pan {
+		transform-box: fill-box;
+		transform-origin: center;
+		will-change: transform;
+	}
+	.fill-off,
+	.fill-raft {
 		transition: opacity 0.9s ease;
 	}
-	.word .w-off {
-		background-image: url('/images/hero/fill-forest.svg');
-	}
-	.word .w-raft {
-		position: absolute;
-		inset: 0;
-		background-image: url('/images/hero/fill-river.svg');
+	.fill-raft {
 		opacity: 0;
 	}
-	.hero[data-slide='rafting'] .w-raft {
+	.hero[data-slide='rafting'] .fill-raft {
 		opacity: 1;
 	}
-	.hero[data-slide='rafting'] .w-off {
+	.hero[data-slide='rafting'] .fill-off {
 		opacity: 0;
 	}
 	.veh {
@@ -731,6 +755,8 @@
 	.drive {
 		position: relative;
 		will-change: transform;
+		-webkit-backface-visibility: hidden;
+		backface-visibility: hidden;
 	}
 	.fx {
 		position: absolute;
@@ -800,6 +826,7 @@
 	}
 	.veh :global(.wheel) {
 		transform-box: fill-box;
+		-webkit-transform-origin: center;
 		transform-origin: center;
 		animation: spin 6s linear infinite;
 	}
@@ -880,10 +907,10 @@
 	@keyframes cruise {
 		0%,
 		100% {
-			transform: translateX(-10%);
+			transform: translate3d(-10%, 0, 0);
 		}
 		50% {
-			transform: translateX(10%);
+			transform: translate3d(10%, 0, 0);
 		}
 	}
 	@keyframes driftb {
@@ -938,30 +965,30 @@
 	}
 	@keyframes fillWalk {
 		from {
-			transform: translateX(3%);
+			transform: translate3d(8%, 0, 0);
 		}
 		to {
-			transform: translateX(-3%);
+			transform: translate3d(-8%, 0, 0);
 		}
 	}
 	@keyframes pop {
 		0% {
 			opacity: 0;
-			transform: scale(0.85);
+			transform: translate3d(0, 0, 0) scale(0.85);
 		}
 		100% {
 			opacity: 1;
-			transform: scale(1);
+			transform: translate3d(0, 0, 0) scale(1);
 		}
 	}
 	@keyframes popUp {
 		0% {
 			opacity: 0;
-			transform: translateY(14px) scale(0.96);
+			transform: translate3d(0, 14px, 0) scale(0.96);
 		}
 		100% {
 			opacity: 1;
-			transform: none;
+			transform: translate3d(0, 0, 0);
 		}
 	}
 
@@ -972,10 +999,12 @@
 		.drift-raft .track {
 			animation: driftR 14s linear infinite;
 		}
-		.hero[data-slide='offroad'] .word-shift {
+		.hero[data-slide='offroad'] .word-shift,
+		.hero[data-slide='offroad'] .fill-off {
 			animation: fillWalk 18s ease-in-out infinite alternate;
 		}
-		.hero[data-slide='rafting'] .word-shift {
+		.hero[data-slide='rafting'] .word-shift,
+		.hero[data-slide='rafting'] .fill-raft {
 			animation: fillWalk 14s ease-in-out infinite alternate-reverse;
 		}
 		.hero[data-slide='offroad'] .veh-off .drive {
@@ -1037,7 +1066,7 @@
 			font-size: 44px;
 		}
 		.word {
-			font-size: 24vw;
+			width: 67.2vw;
 		}
 	}
 
@@ -1092,8 +1121,7 @@
 			left: auto;
 			top: auto;
 			transform: translateY(-18%);
-			font-size: 32.5vw;
-			letter-spacing: -0.055em;
+			width: 91.5vw;
 			grid-area: 1 / 1;
 			z-index: 1;
 		}
@@ -1198,18 +1226,19 @@
 		.veh-off .bob,
 		.veh-raft .bob,
 		.word-shift,
+		.fill-pan,
 		.scene-raft svg {
 			animation: none !important;
 		}
-		.hero.go .visual .word-shift,
-		.hero.go .visual .veh .bob {
-			animation: pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+		.visual .word-shift,
+		.visual .veh .bob {
+			animation: pop 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
 		}
-		.hero.go .visual .veh .bob {
+		.visual .veh .bob {
 			animation-delay: 0.12s !important;
 		}
-		.hero.go .slide-copy.on > * {
-			animation: popUp 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+		.slide-copy.on > * {
+			animation: popUp 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) both;
 		}
 	}
 
@@ -1219,7 +1248,7 @@
 			font-size: 28px;
 		}
 		.word {
-			font-size: 30vw;
+			width: 85vw;
 			transform: translateY(-14%);
 		}
 		.veh-off {
@@ -1250,8 +1279,8 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		.slide-copy.on,
-		.word .w-off,
-		.word .w-raft,
+		.fill-off,
+		.fill-raft,
 		.veh,
 		.bob,
 		.card,
@@ -1262,15 +1291,17 @@
 		.drive,
 		.drift .track,
 		.word-shift,
+		.fill-pan,
+		.fill-raft,
 		.fx i,
 		.scene-raft svg,
 		.dots-mobile button {
 			animation: none !important;
 			transition: none !important;
 		}
-		.hero.go .visual .word-shift,
-		.hero.go .visual .veh .bob,
-		.hero.go .slide-copy.on > * {
+		.visual .word-shift,
+		.visual .veh .bob,
+		.slide-copy.on > * {
 			animation: none !important;
 			opacity: 1;
 			transform: none;

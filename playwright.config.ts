@@ -32,6 +32,17 @@ export default defineConfig({
 	projects: [
 		// Tes yang tidak mengubah data bersama; berjalan paralel antar file.
 		{ name: 'main', testIgnore: '**/mutating/**' },
+		{
+			name: 'webkit-hero',
+			testMatch: '**/public/hero-motion.spec.ts',
+			use: {
+				...devices['Desktop Safari'],
+				reducedMotion: 'no-preference',
+				launchOptions: {
+					executablePath: undefined
+				}
+			}
+		},
 		// Tes yang sementara mengubah data bersama (paket terbit, urutan, harga, nomor WhatsApp): berjalan SETELAH
 		// proyek utama selesai dan memulihkan data di afterAll. Setiap file mutating mendapat proyek sendiri yang
 		// berantai (dependencies) agar tidak pernah berjalan bersamaan di worker berbeda.
