@@ -181,8 +181,11 @@ test.describe('[package-catalog] Isi slide dan tampilan harga', () => {
 		await expect(activeSlide(page)).toContainText('Rp 350.000');
 		await expect(activeSlide(page)).toContainText('Minimal 5 peserta');
 		await expect(activeSlide(page)).toContainText('Ciater');
-		await expect(activeSlide(page)).toContainText('Durasi 20–30 menit');
+		await expect(activeSlide(page)).toContainText('20–30 menit');
+		await expect(activeSlide(page)).toContainText('Trek pendek');
+		await expect(activeSlide(page)).toContainText('Perbandingan opsi Rafting');
 		await expect(activeSlide(page)).not.toContainText('Briefing sebelum mulai');
+		await expect(activeSlide(page)).not.toContainText('Rafting Santai: Ciater, Subang');
 	});
 
 	test('slide memuat gambar dengan teks alternatif, ringkasan, dan daftar fasilitas', async ({ page }) => {
@@ -192,9 +195,9 @@ test.describe('[package-catalog] Isi slide dan tampilan harga', () => {
 		await expect(panel.locator('ul li')).not.toHaveCount(0);
 		await expect(panel.getByText('Include')).toBeVisible();
 		await expect(panel.getByText('Land Rover', { exact: true })).toBeVisible();
-		await expect(panel.getByText('Durasi 1–3 jam')).toBeVisible();
-		await expect(panel.getByText('Exclude')).toBeVisible();
-		await expect(panel.getByText('Transportasi menuju lokasi')).toBeVisible();
+		await expect(panel.getByText('Durasi 1–3 jam').first()).toBeVisible();
+		await expect(panel.getByText('Perbandingan opsi Offroad')).toBeVisible();
+		await expect(panel.getByText('Basic adalah mobil offroad saja')).toBeVisible();
 		await expect(panel.getByText('Offroad di Cikole, Lembang, Bandung')).toBeVisible();
 		await expect(panel.getByText('Titik kumpul Cikole, bisa juga start dari hotel area Lembang')).toBeVisible();
 		await expect(panel.getByText('Pilihan yang dapat dibahas')).toHaveCount(0);

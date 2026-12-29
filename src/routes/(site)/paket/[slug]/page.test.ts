@@ -42,7 +42,9 @@ describe('halaman detail paket', () => {
 		expect(body).toContain('Rp 2.100.000');
 		expect(body).toContain('Min. 7 orang');
 		expect(body).toContain('Offroad di Cikole, Lembang, Bandung');
-		expect(body).toContain('Basic Rp 1.750.000/mobil');
+		expect(body).toContain('Basic adalah mobil offroad saja');
+		expect(body).toContain('Harga per orang (7 org)*');
+		expect(body).toContain('Rp 300.000');
 		expect(body).toContain('*Harga per orang untuk 7 peserta dalam 1 mobil.');
 		expect(body).toContain('Termasuk');
 		expect(body).not.toContain('Pilihan yang dapat dibahas');
@@ -95,6 +97,8 @@ describe('halaman detail paket', () => {
 		expect(body).not.toContain('Briefing');
 		expect(body).toContain('Pengeluaran pribadi');
 		expect(body).toContain('Kelapa muda');
+		expect(body).toContain('Trek pendek');
+		expect(body).toContain('Perbandingan opsi Rafting');
 	});
 
 	it('menyembunyikan durasi yang kosong pada paket tanpa cerita', () => {

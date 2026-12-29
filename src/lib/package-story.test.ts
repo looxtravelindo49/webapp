@@ -24,11 +24,9 @@ describe('packageStory', () => {
 		const text = story?.paragraphs.join(' ') ?? '';
 		expect(text).toContain('Offroad di Cikole, Lembang, Bandung');
 		expect(text).toContain('Titik kumpul Cikole, bisa juga start dari hotel area Lembang');
-		expect(text).toContain('Maksimal 7 orang per mobil');
-		// Harga tersimpan per orang; total satu mobil diturunkan dari kapasitas.
-		expect(text).toContain('Basic Rp 1.750.000/mobil');
-		expect(text).toContain('Plus Rp 2.100.000/mobil');
-		expect(text).toContain('Minimal 7 peserta');
+		expect(text).toContain('Basic adalah mobil offroad saja');
+		expect(text).toContain('Plus sudah termasuk air mineral, coffee break di hutan, dan jas hujan');
+		expect(text).not.toContain('Ada dua opsi');
 		expect(text).not.toContain('2-3 Jam');
 		expect(story?.includes).toEqual([
 			'Durasi 1–3 jam',
@@ -39,7 +37,6 @@ describe('packageStory', () => {
 			'Asuransi'
 		]);
 		expect(story?.excludes).toEqual(['Transportasi menuju lokasi', 'Pengeluaran pribadi']);
-		expect(text).toContain('Dokumentasi dan makan siang Liwet');
 	});
 
 	it('paintball dan rafting memakai daftar yang dikonfirmasi', () => {
@@ -51,14 +48,16 @@ describe('packageStory', () => {
 
 		const rafting = packageStory({ ...base, slug: 'rafting', price_per_person: 125_000, min_pax: 5 });
 		const raftingText = rafting?.paragraphs.join(' ') ?? '';
-		expect(raftingText).toContain('Rafting Santai');
+		expect(raftingText).toContain('Rafting Santai adalah arung jeram ringan');
 		expect(raftingText).toContain('Ciater, Subang');
-		expect(raftingText).toContain('Rafting Extreme');
+		expect(raftingText).toContain('Rafting Extreme adalah trek 9 KM');
 		expect(raftingText).toContain('Cipunegara');
+		expect(raftingText).toContain('makan siang serta kelapa muda');
 		expect(raftingText).not.toContain('Ciater, Lembang');
 		expect(raftingText).not.toContain('Briefing');
-		expect(rafting?.includes).toEqual(['Rafting Santai: Ciater, Subang', 'Peralatan rafting', 'Pemandu', 'Durasi 20–30 menit']);
-		expect(rafting?.excludes).toEqual(['Transport', 'Makan', 'Dokumentasi']);
+		expect(raftingText).not.toContain('Ada dua opsi');
+		expect(rafting?.includes).toEqual([]);
+		expect(rafting?.excludes).toEqual([]);
 	});
 
 	it('paket per orang tidak menyebut total per unit', () => {
@@ -70,7 +69,7 @@ describe('packageStory', () => {
 
 	it('per_unit tanpa kapasitas atau unit kembali ke kalimat per orang', () => {
 		const story = packageStory({ ...base, slug: 'offroad', price_per_person: 249_000, pricing_mode: 'per_unit' });
-		expect(story?.paragraphs.join(' ')).toContain('Basic Rp 1.750.000/mobil');
+		expect(story?.paragraphs.join(' ')).toContain('Basic adalah mobil offroad saja');
 	});
 
 	it('harga kosong ditulis menyusul', () => {
