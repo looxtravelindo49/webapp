@@ -44,7 +44,7 @@ Invoice bersifat publik lewat nomor (tidak ditebak), `noindex`, dan tidak masuk 
 
 Invoice dan footer menampilkan rekening **CIMB Niaga Syariah**, **860025788700**, a/n **Loox Travel Luxury**, plus peringatan penipuan. Logonya berkas resmi di `static/media/cimb-niaga-syariah.png`, sudah dipotong dari pinggiran putih, proporsi asli, ditampilkan kecil supaya tetap tajam.
 
-Hero beranda adalah slideshow Offroad dan Rafting satu layar: teks LOOX diisi ilustrasi lewat clip SVG (`static/images/hero/fill-forest.svg` / `fill-river.svg`), jeep atau perahu SVG menembus huruf. Di desktop jeep melaju dan sungai mengalir; di HP kartu kontrol disembunyikan, diganti dot, dan ilustrasi muncul dengan animasi pop. Harga opsi dibaca dari `package_option`. Animasi reveal di luar hero hanya aktif bila JavaScript dan IntersectionObserver tersedia; tanpa JS konten tetap terlihat. `prefers-reduced-motion: reduce` mematikan gerak di luar hero. Animasi dan auto-slide hero tetap berjalan.
+Hero beranda adalah slideshow Offroad dan Rafting satu layar: teks LOOX diisi ilustrasi lewat clip SVG (`static/images/hero/fill-forest.svg` / `fill-river.svg`), jeep atau perahu SVG menembus huruf. Di desktop slide Offroad menampilkan konvoi tiga Land Rover, dan perpindahan slide memakai track empat panel agar Offroad → Rafting → Offroad bergeser satu arah tanpa lompatan. Di HP kartu kontrol disembunyikan, diganti dot, swipe berputar tanpa batas, dan ilustrasi muncul dengan animasi pop. Harga opsi dibaca dari `package_option`. Animasi reveal di luar hero hanya aktif bila JavaScript dan IntersectionObserver tersedia; tanpa JS konten tetap terlihat. `prefers-reduced-motion: reduce` mematikan gerak di luar hero. Animasi dan auto-slide hero tetap berjalan.
 
 ## Katalog paket
 
