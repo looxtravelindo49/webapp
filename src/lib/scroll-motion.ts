@@ -58,8 +58,12 @@ export function reveal(node: HTMLElement, delay = 0) {
 	};
 }
 
-export function startParallax(root: ParentNode = document): () => void {
-	if (typeof window === 'undefined' || prefersReducedMotion()) return () => {};
+export function startParallax(
+	root: ParentNode = document,
+	options: { ignoreReducedMotion?: boolean } = {}
+): () => void {
+	if (typeof window === 'undefined') return () => {};
+	if (!options.ignoreReducedMotion && prefersReducedMotion()) return () => {};
 
 	const nodes = [...root.querySelectorAll<HTMLElement>('[data-par]')];
 	if (nodes.length === 0) return () => {};

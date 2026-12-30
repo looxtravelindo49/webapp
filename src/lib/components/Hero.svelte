@@ -41,8 +41,7 @@
 	$effect(() => {
 		const forced = page.url.searchParams.get('slide');
 		if (typeof window === 'undefined') return;
-		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (reduce || isHeroSlideId(forced) || paused) return;
+		if (isHeroSlideId(forced) || paused) return;
 
 		let timer = 0;
 		const stop = () => {
@@ -71,7 +70,7 @@
 
 	$effect(() => {
 		if (!heroEl) return;
-		return startParallax(heroEl);
+		return startParallax(heroEl, { ignoreReducedMotion: true });
 	});
 
 	$effect(() => {
@@ -507,7 +506,7 @@
 	}
 	.slide-copy.on {
 		display: block;
-		animation: fade 0.7s ease both;
+		animation: fade 0.7s ease both !important;
 	}
 	.eyebrow {
 		margin: 0 0 18px;
@@ -825,16 +824,16 @@
 		height: 10px;
 	}
 	.bob {
-		animation: bob 3.6s ease-in-out infinite;
+		animation: bob 3.6s ease-in-out infinite !important;
 	}
 	.veh-raft .bob {
-		animation: rock 4.2s ease-in-out infinite;
+		animation: rock 4.2s ease-in-out infinite !important;
 	}
 	.veh :global(.wheel) {
 		transform-box: fill-box;
 		-webkit-transform-origin: center;
 		transform-origin: center;
-		animation: spin 6s linear infinite;
+		animation: spin 6s linear infinite !important;
 	}
 	.dots {
 		position: absolute;
@@ -1000,44 +999,44 @@
 
 	@media (min-width: 768px) {
 		.drift-off .track {
-			animation: driftL 18s linear infinite;
+			animation: driftL 18s linear infinite !important;
 		}
 		.drift-raft .track {
-			animation: driftR 14s linear infinite;
+			animation: driftR 14s linear infinite !important;
 		}
 		.hero[data-slide='offroad'] .word-shift,
 		.hero[data-slide='offroad'] .fill-off {
-			animation: fillWalk 18s ease-in-out infinite alternate;
+			animation: fillWalk 18s ease-in-out infinite alternate !important;
 		}
 		.hero[data-slide='rafting'] .word-shift,
 		.hero[data-slide='rafting'] .fill-raft {
-			animation: fillWalk 14s ease-in-out infinite alternate-reverse;
+			animation: fillWalk 14s ease-in-out infinite alternate-reverse !important;
 		}
 		.hero[data-slide='offroad'] .veh-off .drive {
-			animation: cruise 9s ease-in-out infinite;
+			animation: cruise 9s ease-in-out infinite !important;
 		}
 		.veh-off :global(.wheel) {
-			animation: spin 1.6s linear infinite;
+			animation: spin 1.6s linear infinite !important;
 		}
 		.veh-off .bob {
-			animation: shake 0.55s ease-in-out infinite;
+			animation: shake 0.55s ease-in-out infinite !important;
 		}
 		.hero[data-slide='rafting'] .veh-raft .drive {
-			animation: driftb 8s ease-in-out infinite;
+			animation: driftb 8s ease-in-out infinite !important;
 		}
 		.veh-raft .bob {
-			animation: rock 3.2s ease-in-out infinite;
+			animation: rock 3.2s ease-in-out infinite !important;
 		}
 		.hero[data-slide='rafting'] .scene-raft svg {
-			animation: waves 3.5s ease-in-out infinite alternate;
+			animation: waves 3.5s ease-in-out infinite alternate !important;
 		}
 		.fx-wake i:nth-child(3) {
 			opacity: 0.7;
-			animation: foam 2.4s ease-in-out infinite;
+			animation: foam 2.4s ease-in-out infinite !important;
 		}
 		.fx-dust i:nth-child(1),
 		.fx-dust i:nth-child(2) {
-			animation: dustloop 1.8s ease-out infinite;
+			animation: dustloop 1.8s ease-out infinite !important;
 		}
 		.fx-dust i:nth-child(2) {
 			animation-delay: 0.9s;
@@ -1244,7 +1243,7 @@
 			animation-delay: 0.12s !important;
 		}
 		.slide-copy.on > * {
-			animation: popUp 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+			animation: popUp 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) both !important;
 		}
 	}
 
@@ -1280,37 +1279,6 @@
 		}
 		.hero-wrap {
 			padding-bottom: 10px;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.slide-copy.on,
-		.fill-off,
-		.fill-raft,
-		.veh,
-		.bob,
-		.card,
-		.dots button,
-		.bg,
-		.scene,
-		.veh :global(.wheel),
-		.drive,
-		.drift .track,
-		.word-shift,
-		.fill-pan,
-		.fill-raft,
-		.fx i,
-		.scene-raft svg,
-		.dots-mobile button {
-			animation: none !important;
-			transition: none !important;
-		}
-		.visual .word-shift,
-		.visual .veh .bob,
-		.slide-copy.on > * {
-			animation: none !important;
-			opacity: 1;
-			transform: none;
 		}
 	}
 </style>
