@@ -38,7 +38,7 @@ describe('section Estimasi Budget & Booking Kegiatan (render server)', () => {
 		expect(body).toContain('Tambahan (opsional)');
 		expect(body).toContain('Makan siang Liwet di hutan');
 		expect(body).toContain('Dokumentasi Basic (Foto &amp; Video cinematic, 4 jam)');
-		expect(body).toContain('Dokumentasi Pro (Foto + Video + Drone, 4 jam)');
+		expect(body).toContain('Dokumentasi Pro (Foto + Video + Drone, 5 jam)');
 		expect(body).toContain('Rp 50.000 / orang');
 		expect(body).toContain('Rp 700.000');
 		expect(body).toContain('Rp 1.500.000');
