@@ -99,6 +99,10 @@ describe('Hero', () => {
 		expect(body).toContain('aria-label="Slide Offroad"');
 		expect(body).toContain('aria-label="Slide Rafting"');
 		expect(body).toContain('class="cards ');
+		expect(body).toContain('hero-ui');
+		expect(body).toContain('copy-fade');
+		expect(body).toContain('bg-off');
+		expect(body).not.toContain('bg-raft');
 		expect(body).not.toContain('class="hero go"');
 		expect(body).not.toContain('Estimasi Budget');
 		expect(body).not.toContain('Temukan ide trip');
@@ -145,5 +149,18 @@ describe('Hero', () => {
 		expect(heroCardFromPrice(heroSlideOptions('offroad', packages))).toBe('mulai Rp1.750.000/mobil');
 		expect(heroCardFromPrice(heroSlideOptions('rafting', packages))).toBe('mulai Rp125.000/orang');
 		expect(formatHeroRupiah(125_000)).toBe('Rp125.000');
+	});
+
+	it('teks dan kontrol diam di overlay, visual tetap di track 4 panel', () => {
+		const { body } = view();
+		expect(body).toContain('class="hero-ui');
+		expect(body.match(/class="copy-fade /g)?.length).toBe(2);
+		expect(body.match(/class="cards /g)?.length).toBe(1);
+		expect(body.match(/class="hero slide/g)?.length).toBe(4);
+		expect(body).toContain('data-copy="offroad"');
+		const ui = body.slice(body.indexOf('hero-ui'));
+		expect(ui).toContain('Offroad seru bareng tim di');
+		expect(ui).toContain('Lihat paket Offroad');
+		expect(body.slice(0, body.indexOf('hero-ui'))).not.toContain('Lihat paket Offroad');
 	});
 });
