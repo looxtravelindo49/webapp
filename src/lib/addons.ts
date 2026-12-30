@@ -24,7 +24,7 @@ export const ADDONS: readonly Addon[] = [
 	},
 	{
 		id: 'dok-pro',
-		title: 'Dokumentasi Pro (Foto + Video + Drone, 4 jam)',
+		title: 'Dokumentasi Pro (Foto + Video + Drone, 5 jam)',
 		mode: 'flat',
 		price: 1_500_000,
 		group: 'dokumentasi'
