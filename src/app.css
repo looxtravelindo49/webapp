@@ -184,9 +184,10 @@
 	html {
 		scroll-behavior: auto;
 	}
-	*,
-	*::before,
-	*::after {
+	/* Hero tetap bergerak meski Reduce Motion aktif; aturan lain tetap dimatikan. */
+	*:not(.hero):not(.hero *),
+	*:not(.hero):not(.hero *)::before,
+	*:not(.hero):not(.hero *)::after {
 		transition: none !important;
 		animation: none !important;
 	}

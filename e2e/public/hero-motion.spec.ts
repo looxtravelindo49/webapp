@@ -45,16 +45,20 @@ test.describe('[hero] Animasi gerak', () => {
 		);
 	});
 
-	test('prefers-reduced-motion: reduce mematikan animasi hero', async ({ page }) => {
+	test('prefers-reduced-motion: reduce tetap menggerakkan hero', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
-		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.setViewportSize({ width: 1360, height: 900 });
 		await gotoReady(page, '/?slide=offroad');
-		const drive = await page.locator('.veh-off .drive').evaluate((el) => {
-			const s = getComputedStyle(el);
-			return { name: s.animationName, transform: s.transform };
-		});
-		expect(drive.name).toBe('none');
-		await page.waitForTimeout(500);
-		expect(await transformOf(page, '.veh-off .drive')).toBe(drive.transform);
+		const drive = page.locator('.veh-off .drive');
+		await expect.poll(async () => drive.evaluate((el) => getComputedStyle(el).animationName)).not.toBe('none');
+		const drive0 = await transformOf(page, '.veh-off .drive');
+		await page.waitForTimeout(900);
+		expect(await transformOf(page, '.veh-off .drive')).not.toBe(drive0);
+
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto('/?slide=offroad');
+		await expect
+			.poll(async () => page.locator('.word-shift').evaluate((el) => getComputedStyle(el).animationName))
+			.not.toBe('none');
 	});
 });
